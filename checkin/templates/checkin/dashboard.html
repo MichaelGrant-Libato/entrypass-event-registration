@@ -1,87 +1,28 @@
-
-{% extends "events/base.html" %}
-
-{% block title %}Staff Workspace | EntryPass{% endblock %}
-
+{% extends 'events/base.html' %}
+{% load static %}
+{% block title %}Staff workspace | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/level2-ops.css' %}">{% endblock %}
 {% block content %}
-<div class="staff-heading">
-    <div>
-        <p class="eyebrow">EVENT OPERATIONS</p>
-        <h1>Staff workspace</h1>
-
-        <p class="page-description">
-            Select an event to manage attendance
-            and verify registrations.
-        </p>
-        <p><a href="{% url 'events:manage' %}" class="staff-checkin-link">Manage events &rarr;</a></p>
-    </div>
-
-    <form method="post"
-          action="{% url 'checkin:logout' %}">
-        {% csrf_token %}
-
-        <button type="submit" class="signout-button">
-            Sign out
-        </button>
-    </form>
+<div class="l2-wrap">
+  <div class="l2-heading">
+    <div><h1>Staff workspace</h1><p>Manage event attendance, waitlists and ticket check-ins.</p></div>
+    <div class="l2-heading-actions"><a href="{% url 'events:manage' %}" class="l2-btn">Manage events</a>
+      <form action="{% url 'checkin:logout' %}" method="post">{% csrf_token %}<button class="l2-btn l2-btn-secondary" type="submit">Sign out</button></form></div>
+  </div>
+  {% if messages %}{% for message in messages %}<p class="l2-notice" role="status">{{ message }}</p>{% endfor %}{% endif %}
+  <section aria-label="Event attendance" class="l2-table-wrap">
+    <div class="l2-table-heading"><h2>Events</h2><span>{{ events|length }} total</span></div>
+    <div class="l2-scroll"><table class="l2-table">
+      <thead><tr><th scope="col">Event</th><th scope="col">Confirmed / capacity</th><th scope="col">Waitlisted</th><th scope="col">Cancelled</th><th scope="col">Checked in</th><th scope="col">No-shows</th><th scope="col">Actions</th></tr></thead>
+      <tbody>{% for event in events %}<tr>
+        <td><strong>{{ event.title }}</strong><small>{{ event.starts_at|date:'M j, Y' }} · {{ event.starts_at|time:'g:i A' }} · {{ event.venue }}</small></td>
+        <td>{{ event.registered_count }} / {{ event.capacity }}</td>
+        <td>{{ event.waitlist_count }}</td><td>{{ event.cancelled_count }}</td><td>{{ event.checked_in_count }}</td>
+        <td>{% if event.no_show_count != None %}{{ event.no_show_count }}{% else %}<span class="l2-muted">— until event starts</span>{% endif %}</td>
+        <td><div class="l2-actions"><a href="{% url 'checkin:event_checkin' event.pk %}">Check in</a><a href="{% url 'checkin:event_attendees' event.pk %}">Attendees</a><a href="{% url 'checkin:export_attendees' event.pk %}">CSV</a><a href="{% url 'events:manage_waitlist' event.pk %}">Waitlist</a></div></td>
+      </tr>{% empty %}<tr><td colspan="7">No events available. <a href="{% url 'events:manage' %}">Create an event</a> first.</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <p class="l2-muted l2-explanation">Confirmed figures include checked-in attendees. No-shows are confirmed tickets without a check-in, shown after the event begins.</p>
 </div>
-
-<section aria-labelledby="staff-events-heading">
-    <div class="section-heading">
-        <h2 id="staff-events-heading">Events</h2>
-
-        <span class="section-count">
-            {{ events|length }} total
-        </span>
-    </div>
-
-    <div class="staff-event-list">
-        {% for event in events %}
-        <article class="staff-event-row">
-
-            <div class="staff-event-main">
-                <h3>{{ event.title }}</h3>
-
-                <p>
-                    {{ event.starts_at|date:"M j, Y" }}
-                    &middot;
-                    {{ event.starts_at|time:"g:i A" }}
-                    &middot;
-                    {{ event.venue }}
-                </p>
-            </div>
-
-            <div class="staff-event-meta">
-                <span class="staff-event-status">
-                    {{ event.get_status_display }}
-                </span>
-
-                <span class="muted">
-                    Capacity: {{ event.capacity }}
-                </span>
-                <a
-                    href="{% url 'checkin:event_checkin' event.pk %}"
-                    class="staff-checkin-link"
-                >
-                    Open check-in &rarr;
-                </a>
-                <a
-                href="{% url 'checkin:event_attendees' event.pk %}"
-                class="staff-checkin-link"
-            >
-                View attendees &rarr;
-            </a>
-            </div>
-
-        </article>
-        {% empty %}
-        <div class="empty-state">
-            <h3>No events available</h3>
-            <p>
-                Use Manage events to create your first event.
-            </p>
-        </div>
-        {% endfor %}
-    </div>
-</section>
 {% endblock %}

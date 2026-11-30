@@ -1,0 +1,80 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+{% block extrastyle %}{{ block.super }}
+<link rel="stylesheet" href="{% static 'events/admin-dashboard.css' %}">
+{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+<div class="adm-dashboard">
+  <header class="adm-heading">
+    <div>
+      <h1>Overview</h1>
+      <p>Events, attendance and accounts across EntryPass.</p>
+    </div>
+    <div class="adm-heading-links"><a class="adm-action adm-primary" href="{% url 'operations:overview' %}">Open operations workspace</a> <a class="adm-action" href="{% url 'events:manage' %}">Manage events</a></div>
+  </header>
+
+  <section class="adm-metrics" aria-label="Platform statistics">
+    <div class="adm-metric"><span>Published upcoming events</span><strong>{{ upcoming_count }}</strong><small>{{ event_count }} events in the system</small></div>
+    <div class="adm-metric"><span>Active registrations</span><strong>{{ active_registrations }}</strong><small>Confirmed and checked-in tickets</small></div>
+    <div class="adm-metric"><span>On waitlists</span><strong>{{ waiting_count }}</strong><small>Waiting for a seat</small></div>
+    <div class="adm-metric"><span>Checked in</span><strong>{{ checked_in_count }}</strong><small>Attendance recorded</small></div>
+  </section>
+
+  <div class="adm-grid">
+    <section class="adm-panel adm-events" aria-labelledby="adm-upcoming-title">
+      <div class="adm-panel-head">
+        <div><h2 id="adm-upcoming-title">Upcoming events</h2><p>Published events, ordered by date.</p></div>
+        <a href="{% url 'admin:events_event_changelist' %}">All events</a>
+      </div>
+      <div class="adm-table-scroll"><table class="adm-table">
+        <thead><tr><th scope="col">Event</th><th scope="col">Date</th><th scope="col">Reserved</th><th scope="col">Waiting</th><th scope="col">Open seats</th></tr></thead>
+        <tbody>
+          {% for event in upcoming_events %}
+          <tr>
+            <td><a class="adm-event-title" href="{% url 'admin:events_event_change' event.pk %}">{{ event.title }}</a><small>{{ event.venue }}</small></td>
+            <td>{{ event.starts_at|date:"M j, Y" }}<small>{{ event.starts_at|time:"g:i A" }} PHT</small></td>
+            <td><span class="adm-quantity">{{ event.confirmed_count }} / {{ event.capacity }}</span><progress max="100" value="{{ event.occupancy_percent }}" aria-label="Reserved places for {{ event.title }}">{{ event.occupancy_percent }}%</progress></td>
+            <td>{{ event.waiting_count }}</td><td>{{ event.remaining }}</td>
+          </tr>
+          {% empty %}<tr><td class="adm-empty" colspan="5">No published upcoming events.</td></tr>{% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <aside class="adm-panel adm-management" aria-labelledby="adm-manage-title">
+      <div class="adm-panel-head"><div><h2 id="adm-manage-title">Administration</h2><p>Manage users and system records.</p></div></div>
+      <div class="adm-user-stats">
+        <div><strong>{{ attendee_count }}</strong><span>Attendee accounts</span></div>
+        <div><strong>{{ staff_count }}</strong><span>Staff accounts</span></div>
+      </div>
+      <nav class="adm-shortcuts" aria-label="Administrative actions">
+        <a href="{% url 'admin:auth_user_add' %}"><span>Add staff account</span><small>Create a user, then enable Staff status without enabling Superuser status.</small></a>
+        <a href="{% url 'admin:auth_user_changelist' %}"><span>Manage users</span><small>Edit accounts, passwords and permissions.</small></a>
+        <a href="{% url 'admin:registrations_registration_changelist' %}"><span>View registrations</span><small>Search and inspect ticket records. Editing is disabled.</small></a>
+        <a href="{% url 'checkin:dashboard' %}"><span>Staff workspace</span><small>Check-ins, attendee lists and waitlists.</small></a>
+      </nav>
+    </aside>
+  </div>
+
+  <section class="adm-panel adm-activity" aria-labelledby="adm-activity-title">
+    <div class="adm-panel-head">
+      <div><h2 id="adm-activity-title">Recent registrations</h2><p>Latest submitted bookings, including waitlist entries.</p></div>
+      <a href="{% url 'admin:registrations_registration_changelist' %}">View all</a>
+    </div>
+    <div class="adm-table-scroll"><table class="adm-table">
+      <thead><tr><th scope="col">Attendee</th><th scope="col">Event</th><th scope="col">Status</th><th scope="col">Registered</th></tr></thead>
+      <tbody>
+        {% for item in recent_registrations %}
+        <tr>
+          <td>{{ item.full_name }}</td>
+          <td>{{ item.event.title }}</td>
+          <td><span class="adm-status adm-status-{{ item.status }}">{{ item.get_status_display }}</span></td>
+          <td>{{ item.registered_at|date:"M j, Y" }}<small>{{ item.registered_at|time:"g:i A" }}</small></td>
+        </tr>
+        {% empty %}<tr><td class="adm-empty" colspan="4">No registrations yet.</td></tr>{% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+</div>
+{% endblock %}

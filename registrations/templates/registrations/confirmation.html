@@ -94,6 +94,14 @@
             </div>
         </div>
 
+        {% if not user.is_authenticated and not registration.owner_id %}
+          {% if registration.status == 'confirmed' or registration.status == 'waitlisted' %}
+          <form method="post" action="{% url 'registrations:cancel_guest' %}" class="l2-cancel-form" onsubmit="return confirm('Cancel this registration? This cannot be undone.');">
+            {% csrf_token %}<button type="submit">Cancel this registration</button>
+            <p>Cancellation makes a confirmed QR ticket invalid.</p>
+          </form>
+          {% endif %}
+        {% endif %}
         <a href="{% url 'events:list' %}"
            class="button button-link">
             Back to events

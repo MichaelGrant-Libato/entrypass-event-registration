@@ -1,0 +1,187 @@
+/* EntryPass / Django Admin. A consistent light operations interface.
+   Uses Django's own components, permissions and form behaviour; visual only.
+   Existing dark preferences are deliberately overridden inside admin, where
+   mixed dark and light surfaces made registration records unreadable. */
+
+:root, html[data-theme="auto"], html[data-theme="light"], html[data-theme="dark"] {
+  color-scheme: light;
+  --primary: #255646;
+  --secondary: #1e3b35;
+  --accent: #c26d4d;
+  --primary-fg: #fff;
+  --body-fg: #213431;
+  --body-bg: #f6f6f1;
+  --body-quiet-color: #627269;
+  --body-medium-color: #405b50;
+  --header-color: #1a332e;
+  --header-branding-color: #1a332e;
+  --header-bg: #fffdf8;
+  --header-link-color: #255646;
+  --breadcrumbs-fg: #51665b;
+  --breadcrumbs-link-fg: #255646;
+  --breadcrumbs-bg: #edf1ea;
+  --link-fg: #245c49;
+  --link-hover-color: #9f5137;
+  --link-selected-fg: #184839;
+  --hairline-color: #dce3dc;
+  --border-color: #d4ded5;
+  --error-fg: #a83c33;
+  --message-success-bg: #e6f2e7;
+  --message-warning-bg: #fff1da;
+  --message-error-bg: #fae9e5;
+  --darkened-bg: #eef2ec;
+  --selected-bg: #e6f1e9;
+  --selected-row: #eaf4ec;
+  --button-fg: #fff;
+  --button-bg: #255646;
+  --button-hover-bg: #1b4135;
+  --default-button-bg: #255646;
+  --default-button-hover-bg: #1b4135;
+  --close-button-bg: #667a70;
+  --close-button-hover-bg: #52685e;
+  --delete-button-bg: #b55044;
+  --delete-button-hover-bg: #92392f;
+  --object-tools-fg: #fff;
+  --object-tools-bg: #255646;
+  --object-tools-hover-bg: #1b4135;
+  --font-family-primary: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-family-monospace: Consolas, "SFMono-Regular", monospace;
+}
+
+html, body, #container, .main, #main, #content-start { background: #f6f6f1; color: #213431; }
+body { font-family: var(--font-family-primary); font-size: 14px; line-height: 1.5; }
+/* Admin is intentionally light. Hide the built-in theme switch, which would
+   otherwise suggest that its setting still changes this visual treatment. */
+.theme-toggle { display: none !important; }
+a:link, a:visited { color: #245c49; }
+a:hover, a:focus { color: #974d36; }
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #c77b59 !important;
+  outline-offset: 2px;
+}
+
+/* Global header and navigation */
+#header {
+  background: #fffdf8;
+  color: #1d3731;
+  border-bottom: 1px solid #dbe2da;
+  min-height: 68px;
+  padding: 13px clamp(16px, 2vw, 36px);
+  box-shadow: none;
+}
+#branding { display: flex; align-items: center; }
+#branding #site-name { margin: 0; font-weight: 750; font-size: 18px; }
+#branding #site-name a { display: inline-flex; align-items: center; gap: 11px; color: #192f2b; text-decoration: none; }
+.ep-admin-logo { display: inline-grid; place-items: center; width: 35px; height: 35px; border-radius: 7px; background: #265b48; color: #fff; font-weight: 800; font-size: 16px; }
+.ep-admin-brand-name { white-space: nowrap; }
+.ep-admin-brand-suffix { border-left: 1px solid #cfdad1; margin-left: 9px; padding-left: 12px; font-size: 13px; font-weight: 600; color: #607269; }
+#user-tools { color: #63746d; font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 500; }
+#user-tools a, #user-tools button { color: #255646; border-bottom: none; font-weight: 650; }
+#user-tools a:hover, #user-tools button:hover { color: #9f5137; }
+div.breadcrumbs { color: #526b5e; background: #edf1ea; padding: 13px clamp(16px, 2vw, 36px); font-size: 12px; border-bottom: 1px solid #dbe3d9; }
+div.breadcrumbs a { color: #245846; text-decoration: none; }
+div.breadcrumbs a:hover { text-decoration: underline; }
+
+/* Sidebar: clear grouping, subdued sections, obvious active item */
+#nav-sidebar { border-right: 1px solid #dbe3d9; background: #f0f3ed; box-shadow: none; }
+#nav-sidebar .module { margin: 0 10px 16px; border: 0; background: transparent; }
+#nav-sidebar .module caption, #nav-sidebar .module h2,
+#nav-sidebar .module th { background: transparent; color: #5b6e63; }
+#nav-sidebar .module caption { padding: 15px 11px 7px; font-size: 11px; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+#nav-sidebar .module caption a { color: #5b6e63; }
+#nav-sidebar table { width: 100%; }
+#nav-sidebar th, #nav-sidebar td { border: 0; padding: 0; }
+#nav-sidebar th a, #nav-sidebar td a { display: block; padding: 10px 12px; border-radius: 5px; color: #294b3e; font-size: 13px; font-weight: 600; }
+#nav-sidebar tr.current-model a { color: #124735; background: #dbeadf; font-weight: 750; }
+#nav-sidebar th a:hover, #nav-sidebar td a:hover { background: #e3eee5; text-decoration: none; }
+#nav-sidebar .addlink { color: #28644d; font-weight: 650; }
+#nav-filter { background: #fffefa; border: 1px solid #d4ded5; border-radius: 6px; color: #263d36; margin: 13px 11px 8px; padding: 10px 12px; }
+#toggle-nav-sidebar { background: #edf1ea; border: 1px solid #d1ddd3; color: #2b5a49; }
+
+/* Layout and typographic hierarchy */
+#content { padding: 28px clamp(18px, 3vw, 46px) 64px; }
+#content h1 { font-size: clamp(24px, 2.7vw, 34px); line-height: 1.2; color: #19332d; letter-spacing: -.025em; font-weight: 720; margin: 0 0 22px; }
+#content h2, #content h3 { color: #1d3430; font-weight: 700; }
+#content .help, p.help, .helptext, .quiet, .small { color: #66776e; }
+.module, .inline-group { background: #fffdfa; border: 1px solid #dce4dc; border-radius: 6px; }
+.module h2, .module caption, .inline-group h2 { background: #edf2ec; color: #234c3c; }
+
+/* Search, filters and list tables */
+#changelist { background: transparent; }
+#changelist .changelist-form-container { min-width: 0; }
+#changelist #toolbar { background: #fffdfa; border: 1px solid #d9e1da; border-radius: 6px; margin-bottom: 16px; padding: 13px 16px; }
+#changelist #toolbar form input[type="submit"] { margin-left: 7px; }
+#changelist .actions { background: transparent; border: none; color: #54695c; padding: 11px 0; }
+#changelist .actions select { background: white; border: 1px solid #c7d5c9; color: #263d34; }
+#changelist .paginator { background: transparent; border-top: 1px solid #d9e3da; padding: 16px 0; color: #66766a; }
+#changelist .results { width: 100%; overflow-x: auto; border: 1px solid #d9e1d9; border-radius: 6px; background: #fffdfa; }
+#changelist .results table { width: 100%; background: #fffdfa; border: 0; margin: 0; }
+#changelist .results thead th, #changelist .results thead th a { background: #edf2ec; color: #355244; font-weight: 750; font-size: 11px; text-transform: none; }
+#changelist .results tbody td, #changelist .results tbody th {
+  background: #fffdfa; color: #253a32; border-bottom: 1px solid #e5eae3;
+  padding: 13px 12px; font-size: 13px; line-height: 1.45;
+}
+#changelist .results tbody tr:nth-child(even) td,
+#changelist .results tbody tr:nth-child(even) th { background: #f7f8f4; }
+#changelist .results tbody tr:hover td,
+#changelist .results tbody tr:hover th { background: #ecf3ed; }
+#changelist .results tbody th a { color: #245a47; font-weight: 700; }
+#changelist .results tbody th a:hover { color: #9b553c; }
+#changelist .results .action-checkbox-column { width: 30px; }
+#changelist-filter { background: #fffdfa; border: 1px solid #d9e2d9; border-radius: 6px; color: #30453a; }
+#changelist-filter h2 { color: #234e3d; background: #edf2ec; padding: 13px 16px; font-size: 12px; letter-spacing: .02em; text-transform: none; }
+#changelist-filter h3 { color: #4e6457; font-size: 12px; padding: 12px 15px 3px; margin: 0; }
+#changelist-filter ul { padding: 2px 13px 10px; }
+#changelist-filter li { margin: 0; padding: 5px 0; }
+#changelist-filter li a { color: #486455; font-size: 12px; }
+#changelist-filter li.selected { border-left: 3px solid #2c6850; margin-left: -13px; padding-left: 10px; }
+#changelist-filter li.selected a { color: #1b533d; font-weight: 750; }
+#changelist-filter #changelist-filter-extra-actions { background: transparent; }
+
+/* Editing surfaces and actions retain Django admin native controls. */
+fieldset.module { border-radius: 6px; overflow: hidden; }
+fieldset.module h2 { padding: 13px 16px; }
+.form-row { border-bottom: 1px solid #edf0eb; }
+.form-row:last-child { border-bottom: 0; }
+input, select, textarea { accent-color: #255646; }
+input[type="text"], input[type="password"], input[type="email"], input[type="number"],
+input[type="url"], input[type="search"], select, textarea {
+  background: #fff; border-color: #cbd8ce; color: #243930; border-radius: 5px;
+}
+input:disabled, textarea:disabled, select:disabled { background: #f0f3ee; color: #68796e; }
+.button, input[type="submit"], button[type="submit"], a.button,
+.submit-row input, .object-tools a {
+  border-radius: 5px; box-shadow: none; font-weight: 650;
+}
+.submit-row { background: #fffdfa; border: 1px solid #dae3da; border-radius: 6px; }
+.object-tools { margin: 2px 0 18px; }
+.object-tools a { padding: 10px 15px; }
+.messagelist li { color: #294b37; border-radius: 5px; }
+.errornote, ul.errorlist { color: #a03c34; }
+
+/* Existing custom dashboard: avoid duplicate Django content heading and ensure contrast. */
+.adm-dashboard { max-width: 1440px; }
+.adm-dashboard .adm-heading { padding-top: 0; }
+.adm-dashboard .adm-heading h1 { font-size: clamp(28px, 3vw, 38px); margin: 0 0 6px; color: #19332d; }
+.adm-dashboard .adm-table, .adm-dashboard .adm-table tr, .adm-dashboard .adm-table td,
+.adm-dashboard .adm-table th { color: #233a31; }
+.adm-dashboard .adm-table tbody tr:hover td { background: #edf3ed; }
+.adm-dashboard .adm-table td { line-height: 1.5; }
+.adm-dashboard .adm-panel-head h2 { color: #1e3630; }
+.adm-dashboard .adm-shortcuts a { color: #265b48; }
+
+@media (max-width: 1024px) {
+  #content { padding: 24px 20px 48px; }
+  #changelist .results table { min-width: 650px; }
+  #header { gap: 16px; }
+  #branding #site-name { font-size: 16px; }
+  .ep-admin-brand-suffix { font-size: 12px; }
+}
+@media (max-width: 700px) {
+  #header { padding: 13px 16px; }
+  #branding #site-name { font-size: 15px; }
+  #user-tools { text-align: right; font-size: 11px; }
+  #content { padding: 20px 14px 40px; }
+  .ep-admin-brand-suffix { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }

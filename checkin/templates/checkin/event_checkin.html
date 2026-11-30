@@ -3,7 +3,7 @@
 
 {% block title %}Event Check-in | EntryPass{% endblock %}
 {% load static %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}">{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}"><link rel="stylesheet" href="{% static 'events/level2-ops.css' %}">{% endblock %}
 
 {% block content %}
 <a href="{% url 'checkin:dashboard' %}" class="back-link">
@@ -18,6 +18,11 @@
     </p>
 </div>
 
+<div class="l2-live-counter" data-l2-counter="{% url 'checkin:event_counter' event.pk %}" role="status">
+  <strong><span data-l2-checked>{{ attendance_checked_in }}</span> / <span data-l2-registered>{{ attendance_registered }}</span></strong>
+  checked in · <a href="{% url 'checkin:event_attendees' event.pk %}">Attendee directory</a>
+  <a href="{% url 'checkin:export_attendees' event.pk %}">Download CSV</a>
+</div>
 <div class="checkin-layout">
     <section class="form-card">
         <div class="form-card-header">
@@ -61,6 +66,10 @@
             {% elif result.status == "waitlisted" %}
                 <strong>On waitlist — not confirmed</strong>
                 <p>This attendee is still waiting for a confirmed seat. Entry is not permitted.</p>
+
+            {% elif result.status == "cancelled" %}
+                <strong>Cancelled</strong>
+                <p>This registration was cancelled. The ticket is no longer valid for entry.</p>
 
             {% elif result.status == "invalid_ticket" %}
                 <strong>Invalid ticket</strong>
@@ -145,4 +154,5 @@
         </div>
     </aside>
 </div>
+<script src="{% static 'events/level2-counter.js' %}" defer></script>
 {% endblock %}

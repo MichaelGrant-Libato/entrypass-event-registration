@@ -1,0 +1,258 @@
+/* EntryPass 2026 UI refinements.
+   Priorities: clear content hierarchy, readable type, consistent navigation,
+   accessible forms, and task-specific page structures. No external assets. */
+:root {
+    --xp-ink: #18282a;
+    --xp-green: #275746;
+    --xp-green-dark: #1d4336;
+    --xp-terra: #b96649;
+    --xp-paper: #f7f6f2;
+    --xp-surface: #fffefa;
+    --xp-border: #d6dcd6;
+    --xp-muted: #536665;
+    --xp-soft: #edf2ed;
+}
+html { scroll-padding-top: 100px; }
+body { background: var(--xp-paper); color: var(--xp-ink); font-size: 16px; line-height: 1.58; }
+.site-header { background: #fffefa; box-shadow: none; border-bottom: 1px solid var(--xp-border); backdrop-filter: none; }
+.container { width: min(1160px, calc(100% - 48px)); }
+.header-inner { min-height: 74px; }
+.brand { font-size: 19px; letter-spacing: -.035em; }
+.brand-mark { background: var(--xp-green); border-radius: 6px; }
+.ep-main-nav { gap: 26px; }
+.ep-main-nav .nav-link { font-size: 14px; color: #415554; font-weight: 600; }
+.ep-main-nav .nav-link:hover { color: var(--xp-green); text-decoration: underline; text-underline-offset: 6px; }
+.ep-main-nav .ep-nav-cta { border-radius: 5px; padding: 10px 16px; background: var(--xp-terra); }
+.xp-logout-form { margin: 0; }
+.xp-logout-button { background: none; color: #405650; font: 600 14px inherit; font-family: inherit; font-size: 14px; font-weight: 600; padding: 7px 0; border: 0; cursor: pointer; }
+.xp-logout-button:hover { color: var(--xp-green); text-decoration: underline; text-underline-offset: 6px; }
+.main-content { min-height: calc(100vh - 148px); padding-top: 42px; padding-bottom: 75px; }
+.ep-site-footer { border-top: 1px solid var(--xp-border); background: #f1f2ec; }
+.footer-inner { font-size: 13px; color: #596865; }
+.ep-footer-meta a { color: var(--xp-green); }
+:where(a,button,input,textarea,select,summary):focus-visible { outline: 3px solid #c8744c; outline-offset: 3px; }
+.xp-page { max-width: 1120px; margin: 0 auto; }
+.xp-page h1, .xp-auth h1 { font-size: clamp(34px, 4vw, 48px); line-height: 1.12; letter-spacing: -.044em; font-weight: 750; margin: 0 0 16px; }
+.xp-page h2, .xp-auth h2 { font-size: 21px; line-height: 1.35; letter-spacing: -.025em; }
+.xp-back { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--xp-green); margin-bottom: 36px; text-decoration: none; }
+.xp-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.xp-muted, .xp-small { color: var(--xp-muted); }
+.xp-small { font-size: 13px; line-height: 1.6; margin: 12px 0 0; }
+.xp-intro { font-size: 16px; max-width: 570px; line-height: 1.65; color: #51645f; margin: 0 0 26px; }
+.xp-primary-action, .xp-secondary-action, .xp-text-action { font-family: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.xp-primary-action { display: inline-flex; justify-content: center; align-items: center; width: 100%; min-height: 48px; padding: 12px 18px; background: var(--xp-green); color: #fff !important; border: 1px solid var(--xp-green); border-radius: 5px; font-size: 14px; text-align: center; }
+.xp-primary-action:hover { background: var(--xp-green-dark); border-color: var(--xp-green-dark); color: #fff !important; text-decoration: none; }
+.xp-secondary-action { display: inline-flex; justify-content: center; align-items: center; padding: 11px 18px; min-height: 44px; color: var(--xp-green); border: 1px solid #9cad9d; border-radius: 5px; background: var(--xp-surface); font-size: 14px; }
+.xp-secondary-action:hover { background: var(--xp-soft); text-decoration: none; }
+.xp-text-action { border: 0; padding: 8px 0; background: transparent; color: var(--xp-green); text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.xp-text-action:hover { color: var(--xp-terra); }
+.xp-inline-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.xp-inline-actions .xp-primary-action { width: auto; }
+/* Homepage: the illustrated ticket is an example, not the primary CTA. */
+body:has(.xp-home) .header-inner, body:has(.xp-home) .footer-inner { width: min(1220px, calc(100% - 48px)); }
+.main-content:has(> .xp-home) { width: min(1220px, calc(100% - 48px)); padding-top: 28px; padding-bottom: 84px; }
+.xp-home .ep-hero { grid-template-columns: minmax(0,1.07fr) minmax(320px,.83fr); min-height: 475px; background: #f1f0e9; border-color: #d9d9d0; }
+.xp-home .ep-hero-copy { min-height: auto; padding: clamp(36px, 5vw, 72px); justify-content: center; }
+.xp-home .ep-hero h1 { max-width: 540px; font-family: inherit; font-size: clamp(42px,4.8vw,64px); line-height: 1.08; margin-bottom: 22px; letter-spacing: -.055em; font-style: normal; }
+.xp-home .ep-hero-description { max-width: 430px; font-size: 16px; color: #4b5b59; line-height: 1.7; margin-bottom: 28px; }
+.xp-home .ep-hero-button { gap: 38px; background: var(--xp-green); font-size: 14px; min-height: 49px; border-radius: 4px; }
+.xp-home .ep-hero-button:hover { background: var(--xp-green-dark); }
+.xp-hero-secondary { margin-top: 16px; color: var(--xp-green); font-size: 14px; text-decoration: underline!important; text-underline-offset: 4px; }
+.xp-hero-note { color: #626f67; font-size: 13px; margin: 15px 0 0; }
+.xp-home .ep-hero-stage { min-height: 475px; }
+.xp-home .ep-stage-viewport { min-height: 345px; padding: 24px; }
+.xp-home .ep-printed-pass { min-height: 335px; width: min(330px,95%); animation-duration: 700ms; }
+.xp-home .ep-inspection-line { display: none; }
+.xp-home .ep-stage-topline, .xp-home .ep-stage-bottomline { padding: 18px 25px; font-size: 11px; font-weight: 500; letter-spacing: .02em; }
+.xp-home .ep-stage-bottomline { margin-top: 0; }
+.xp-home .ep-pass-header { font-size: 11px; }
+.xp-home .ep-pass-caption { letter-spacing: 0; text-transform: none; font-size: 11px; font-weight: 600; }
+.xp-home .ep-upcoming { padding-top: 54px; }
+.xp-home .ep-section-header { align-items: baseline; padding-bottom: 20px; }
+.xp-home .ep-section-header h2 { font-size: clamp(30px,3.3vw,42px); }
+.xp-event-total { color: var(--xp-muted); font-size: 14px; margin: 0; }
+.xp-home .ep-event-row { grid-template-columns: 88px minmax(0,1fr) 215px; gap: 30px; padding: 28px 12px 29px 8px; }
+.xp-home .ep-event-date { padding-right: 17px; }
+.xp-home .ep-event-date strong { font-size: 46px; }
+.xp-home .ep-event-details h3 { font-size: 22px; }
+.xp-home .ep-event-summary { color: #51635f; font-size: 14px; margin-bottom: 12px; }
+.xp-home .ep-event-meta { color: #566764; font-size: 13px; }
+.xp-home .ep-event-badge { font-size: 12px; padding: 4px 9px; }
+.xp-home .ep-capacity-text span { font-size: 12px; letter-spacing: 0; font-weight: 600; color: #566966; }
+.xp-home .ep-capacity-text strong { font-size: 14px; }
+.xp-home .ep-seats-left { font-size: 12px; }
+.xp-home .ep-event-cta { font-size: 14px; margin-top: 17px; }
+.xp-home .ep-event-empty { padding: 55px 5px; }
+.xp-home .ep-event-empty h3 { font-size: 26px; }
+/* Event detail: facts to the left, actual registration decision to the right. */
+.xp-event-layout { display: grid; grid-template-columns: minmax(0,1fr) 342px; gap: clamp(40px,5vw,82px); align-items: start; }
+.xp-event-primary h1 { max-width: 700px; }
+.xp-event-description { margin: 18px 0 42px; font-size: 17px; line-height: 1.8; color: #425752; max-width: 720px; }
+.xp-event-primary h2 { border-bottom: 1px solid var(--xp-border); padding-bottom: 14px; margin-bottom: 3px; }
+.xp-facts, .xp-summary-facts { margin: 0; }
+.xp-facts>div { display: grid; grid-template-columns: 105px minmax(0,1fr); gap: 16px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--xp-border); }
+.xp-facts dt, .xp-summary-facts dt { color: #576c65; font-size: 14px; }
+.xp-facts dd, .xp-summary-facts dd { margin: 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
+.xp-facts dd span { font-size: 13px; font-weight: 400; color: var(--xp-muted); }
+.xp-subtle-note { margin-top: 28px; max-width: 620px; color: #50655e; font-size: 14px; line-height: 1.7; }
+.xp-booking, .xp-event-summary { border: 1px solid var(--xp-border); background: var(--xp-surface); padding: 28px; border-radius: 6px; }
+.xp-booking h2, .xp-event-summary h2 { font-size: 21px; margin: 0 0 24px; }
+.xp-capacity { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.xp-capacity strong { font-size: 20px; letter-spacing: -.02em; }
+.xp-capacity span { font-size: 13px; color: var(--xp-muted); }
+.xp-booking progress { display: block; width: 100%; height: 6px; appearance: none; background: #dfe5dd; border: none; margin: 15px 0 25px; }
+.xp-booking progress::-webkit-progress-bar { background: #dfe5dd; }
+.xp-booking progress::-webkit-progress-value { background: var(--xp-green); }
+.xp-booking progress::-moz-progress-bar { background: var(--xp-green); }
+.xp-booking .xp-primary-action { margin-top: 4px; }
+.xp-notice { font-size: 14px; color: #775a3d; background: #f6f0e6; border-left: 3px solid #b88b59; padding: 12px 14px; margin: 4px 0 15px; }
+.xp-account-tip { margin: 22px 0 0; border-top: 1px solid var(--xp-border); padding-top: 20px; color: var(--xp-muted); font-size: 14px; line-height: 1.6; }
+.xp-account-tip a { color: var(--xp-green); font-weight: 700; text-decoration: underline; }
+/* Forms: straightforward labels, visible focus, quiet help and errors. */
+.xp-auth { width: min(100%, 550px); margin: 0 auto 45px; }
+.xp-auth .xp-back { margin-bottom: 28px; }
+.xp-auth-card { background: var(--xp-surface); border: 1px solid var(--xp-border); border-radius: 7px; padding: 30px; box-shadow: none; }
+.xp-auth-card h2 { margin: 0 0 26px; }
+.xp-field { margin-bottom: 22px; }
+.xp-field label { display: block; font-size: 14px; font-weight: 700; margin: 0 0 8px; }
+.xp-field input:not([type=hidden]), .xp-field select, .xp-field textarea { display: block; width: 100%; min-height: 48px; padding: 11px 13px; border: 1px solid #bfcac3; border-radius: 5px; background: #fff; color: var(--xp-ink); font: inherit; font-size: 15px; }
+.xp-field :is(input,select,textarea):focus { border-color: var(--xp-green); outline: 3px solid #b6d5c3; outline-offset: 1px; }
+.xp-field .ep-input-wrap { position: relative; }
+.xp-field .ep-input-wrap input { padding-right: 76px; }
+.xp-field .ep-password-toggle { background: #eef3ec; border-radius: 4px; color: var(--xp-green); font: 700 12px inherit; font-size: 12px; padding: 7px 10px; }
+.xp-field-error { color: #a33e36; margin: 7px 0 0; font-size: 13px; }
+.xp-alert { border-left: 3px solid #b3483b; background: #fbf0ee; color: #873a31; padding: 13px 15px; font-size: 14px; margin-bottom: 24px; }
+.xp-alert p, .xp-alert ul { margin: 0; }
+.xp-alert ul { padding-left: 18px; }
+.xp-password-help { font-size: 13px; color: var(--xp-muted); line-height: 1.5; margin-top: 8px; }
+.xp-password-help ul { padding-left: 20px; margin: 7px 0 0; }
+.xp-password-help li { margin-bottom: 4px; }
+.xp-required { color: #a7443c; }
+.xp-auth-foot { font-size: 14px; margin: 18px 0 0; color: #526560; }
+.xp-auth-foot a, .xp-signup-intro a, .xp-lookup-help a { color: var(--xp-green); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.xp-signup-layout { display: grid; grid-template-columns: minmax(0,.85fr) minmax(410px,1fr); gap: clamp(42px,7vw,105px); align-items: start; }
+.xp-signup-intro { padding-top: 18px; }
+.xp-signup-intro>p { color: #51645f; max-width: 415px; font-size: 16px; line-height: 1.7; }
+.xp-benefits { max-width: 410px; list-style: none; padding: 0; margin: 34px 0 35px; border-top: 1px solid var(--xp-border); }
+.xp-benefits li { padding: 14px 0 14px 27px; border-bottom: 1px solid var(--xp-border); position: relative; font-size: 14px; }
+.xp-benefits li::before { content: '✓'; position: absolute; left: 0; color: var(--xp-green); font-weight: 800; }
+.xp-form-footnote { font-size: 13px; color: var(--xp-muted); margin: 16px 0 0; line-height: 1.55; }
+/* Staff sign-in is a dedicated operational page, not the attendee landing page. */
+.xp-staff-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(410px,.95fr); gap: clamp(40px,6vw,94px); align-items: start; padding-top: 10px; }
+.xp-staff-label { font-size: 14px; font-weight: 700; color: var(--xp-green); display: inline-block; margin-bottom: 20px; }
+.xp-staff-intro>p { max-width: 460px; color: #51645f; }
+.xp-staff-work { border-top: 1px solid var(--xp-border); max-width: 460px; margin-top: 42px; padding-top: 23px; }
+.xp-staff-work h2 { font-size: 18px; }
+.xp-staff-work p { font-size: 14px; color: var(--xp-muted); }
+.xp-staff-form { margin-top: 8px; }
+/* Lookup and registration behave like utility pages, not another hero. */
+.xp-lookup-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(370px,.86fr); gap: clamp(40px,6vw,100px); align-items: start; }
+.xp-lookup-help { border-top: 1px solid var(--xp-border); margin-top: 36px; padding-top: 22px; max-width: 440px; }
+.xp-lookup-help h2 { font-size: 19px; margin-bottom: 9px; }
+.xp-lookup-help p { font-size: 14px; color: var(--xp-muted); }
+.xp-lookup-form { margin-top: 4px; }
+.xp-help-faq { margin-top: 40px; max-width: 650px; border-top: 1px solid var(--xp-border); }
+.xp-help-faq details { padding: 17px 0; border-bottom: 1px solid var(--xp-border); }
+.xp-help-faq summary { font-weight: 700; font-size: 14px; cursor: pointer; }
+.xp-help-faq p { font-size: 14px; color: var(--xp-muted); margin: 9px 0 0; }
+.xp-registration-layout { display: grid; grid-template-columns: minmax(0,1fr) 350px; gap: clamp(38px,5vw,70px); align-items: start; }
+.xp-registration-main h1 { max-width: 700px; }
+.xp-account-notice { padding: 15px 17px; margin: 10px 0 26px; background: #eaf2eb; border-left: 3px solid #8aab93; color: #325044; font-size: 14px; line-height: 1.55; }
+.xp-account-notice a { color: var(--xp-green); font-weight: 700; text-decoration: underline; }
+.xp-event-summary { margin-top: 5px; }
+.xp-summary-title { display: block; font-size: 17px; margin-bottom: 23px; }
+.xp-summary-facts>div { padding: 14px 0; border-top: 1px solid var(--xp-border); }
+.xp-summary-facts dt { font-size: 13px; }
+.xp-summary-facts dd { margin-top: 4px; font-size: 15px; }
+/* Saved tickets are a useful list, without fake dashboard metrics. */
+.xp-tickets-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--xp-border); }
+.xp-tickets-heading h1 { margin-bottom: 8px; }
+.xp-tickets-heading p { margin: 0; font-size: 15px; color: var(--xp-muted); }
+.xp-results-count { color: var(--xp-muted); font-size: 13px; padding: 22px 0 4px; margin: 0; }
+.xp-ticket-item { display: grid; grid-template-columns: 75px minmax(0,1fr) 155px; gap: 27px; padding: 30px 12px 30px 0; border-bottom: 1px solid var(--xp-border); align-items: center; }
+.xp-ticket-date { border-right: 1px solid var(--xp-border); padding-right: 17px; display: flex; flex-direction: column; }
+.xp-ticket-date span { font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.xp-ticket-date strong { font-size: 37px; line-height: 1.1; letter-spacing: -.06em; }
+.xp-ticket-body h2 { font-size: 20px; margin: 8px 0 4px; }
+.xp-ticket-body>p { color: var(--xp-muted); font-size: 14px; margin: 0 0 8px; }
+.xp-ticket-body .xp-reference { font-size: 12px; overflow-wrap: anywhere; }
+.xp-ticket-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.xp-status { display: inline-block; width: max-content; font-size: 12px; font-weight: 700; color: #265e43; background: #e0eee5; padding: 4px 9px; }
+.xp-status-waitlisted { background: #f3ead9; color: #855f30; }
+.xp-status-cancelled { background: #f5e6e3; color: #9b483b; }
+.xp-status-checked_in { background: #e0eaf0; color: #3c6276; }
+.xp-empty-tickets { max-width: 620px; padding: 45px 0 55px; }
+.xp-empty-tickets h2 { font-size: 24px; }
+.xp-empty-tickets p { color: var(--xp-muted); margin-bottom: 24px; }
+/* Existing QR ticket retains its distinct print-friendly layout. */
+.ac-detail .ac-kicker { display:none; }
+.ac-detail .ac-dot { display:none; }
+.ac-detail h1 { font-size: clamp(32px,3.7vw,46px); }
+.ep-ticket-paper { background: #fffefa; box-shadow: none; }
+.ep-ticket-paper-foot { letter-spacing: .035em; font-weight: 600; }
+.ep-ticket-info { background: #f2f3ee; }
+/* Gradual clean-up for staff pages still using legacy classes. */
+.main-content .eyebrow { letter-spacing: .06em; }
+.main-content .staff-heading h1, .main-content .checkin-heading h1 { font-size: clamp(31px,3.7vw,43px); }
+.main-content .staff-event-row { padding: 22px; }
+.main-content .button:not(:disabled):hover { transform: none; box-shadow: none; }
+@media (max-width: 930px) {
+    .xp-home .ep-hero { grid-template-columns: minmax(0,1fr) minmax(300px,.85fr); }
+    .xp-home .ep-hero-copy { padding: 38px; }
+    .xp-home .ep-hero h1 { font-size: clamp(39px,5vw,58px); }
+    .xp-home .ep-event-row { grid-template-columns: 84px minmax(0,1fr); gap: 22px; }
+    .xp-home .ep-event-side { grid-column: 2; }
+    .xp-signup-layout, .xp-staff-layout, .xp-lookup-layout, .xp-registration-layout, .xp-event-layout { grid-template-columns: 1fr; gap: 34px; }
+    .xp-signup-intro, .xp-staff-intro { padding-top: 0; }
+    .xp-signup-form-wrap, .xp-staff-form, .xp-lookup-form { max-width: 620px; }
+    .xp-event-layout .xp-booking { max-width: 580px; }
+    .xp-registration-page .xp-event-summary { max-width: 620px; }
+}
+@media (max-width: 760px) {
+    .ep-main-nav { gap: 0; }
+    .ep-main-nav .xp-logout-form { padding: 9px 8px; }
+    .xp-logout-button { padding: 8px 0; }
+    .main-content { padding-top: 28px; padding-bottom: 58px; }
+    .xp-home .ep-hero { grid-template-columns: 1fr; }
+    .xp-home .ep-hero-copy { padding: 42px 34px; }
+    .xp-home .ep-hero-stage { min-height: 360px; }
+    .xp-home .ep-stage-viewport { min-height: 270px; }
+    .xp-home .ep-printed-pass { min-height: 310px; width: min(300px,95%); }
+    .xp-home .ep-hero h1 { font-size: 46px; }
+    .xp-home .ep-event-row { grid-template-columns: 75px minmax(0,1fr); }
+    .xp-tickets-heading { align-items: start; flex-direction: column; }
+    .xp-ticket-item { grid-template-columns: 64px minmax(0,1fr); gap: 16px; }
+    .xp-ticket-actions { grid-column: 2; flex-direction: row; align-items: center; flex-wrap: wrap; }
+    .xp-event-summary { margin-top: 0; }
+}
+@media (max-width: 570px) {
+    .container, body:has(.xp-home) .header-inner, body:has(.xp-home) .footer-inner, .main-content:has(> .xp-home) { width: calc(100% - 30px); }
+    .xp-back { margin-bottom: 24px; }
+    .xp-page h1, .xp-auth h1 { font-size: 34px; }
+    .xp-auth-card { padding: 21px; }
+    .xp-home .ep-hero-copy { padding: 32px 25px; }
+    .xp-home .ep-hero h1 { font-size: 42px; }
+    .xp-home .ep-hero-stage { display: none; }
+    .xp-home .ep-upcoming { padding-top: 39px; }
+    .xp-home .ep-section-header { display: flex; flex-direction: row; align-items: baseline; gap: 9px; }
+    .xp-home .ep-section-header h2 { font-size: 29px; }
+    .xp-home .ep-event-row { grid-template-columns: 58px minmax(0,1fr); gap: 16px; padding: 22px 0; }
+    .xp-home .ep-event-date strong { font-size: 38px; }
+    .xp-home .ep-event-meta { display: block; }
+    .xp-home .ep-event-meta span { display: block; margin-top: 4px; }
+    .xp-home .ep-meta-divider { display: none; }
+    .xp-home .ep-event-side { grid-column: 1/-1; }
+    .xp-home .ep-event-cta { min-height: 44px; }
+    .xp-facts>div { grid-template-columns: 1fr; gap: 2px; }
+    .xp-booking, .xp-event-summary { padding: 22px; }
+    .xp-ticket-item { grid-template-columns: 50px minmax(0,1fr); }
+    .xp-ticket-date strong { font-size: 30px; }
+    .xp-ticket-actions { grid-column: 1/-1; }
+    .xp-ticket-body .xp-reference code { display:block; }
+    .xp-inline-actions { align-items: stretch; flex-direction: column; }
+    .xp-inline-actions .xp-primary-action, .xp-inline-actions .xp-secondary-action { width: 100%; }
+    .footer-inner { gap: 9px; }
+    .ep-footer-meta { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .xp-home .ep-printed-pass { animation: none !important; } }
+@media print { .xp-booking, .xp-logout-form, .xp-help-faq, .xp-primary-action { display: none !important; } .xp-event-layout { display: block; } }

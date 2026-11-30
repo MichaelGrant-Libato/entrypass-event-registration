@@ -29,7 +29,19 @@ def staff_required(view_func):
 @never_cache
 @staff_required
 def dashboard(request):
-    events = Event.objects.order_by("starts_at")
+    events = list(Event.objects.annotate(
+        registered_count=Count('registrations', filter=Q(registrations__status__in=(
+            Registration.Status.CONFIRMED, Registration.Status.CHECKED_IN))),
+        checked_in_count=Count('registrations', filter=Q(
+            registrations__status=Registration.Status.CHECKED_IN)),
+        waitlist_count=Count('registrations', filter=Q(
+            registrations__status=Registration.Status.WAITLISTED)),
+        cancelled_count=Count('registrations', filter=Q(
+            registrations__status=Registration.Status.CANCELLED)),
+    ).order_by('starts_at'))
+    now = timezone.now()
+    for event in events:
+        event.no_show_count = max(event.registered_count - event.checked_in_count, 0) if now >= event.starts_at else None
 
     return render(
         request,
@@ -76,6 +88,10 @@ def event_checkin(request, event_id):
             "form": form,
             "result": result,
             "can_check_in": can_check_in,
+            "attendance_registered": Registration.objects.filter(
+                event=event, status__in=(Registration.Status.CONFIRMED, Registration.Status.CHECKED_IN)).count(),
+            "attendance_checked_in": Registration.objects.filter(
+                event=event, status=Registration.Status.CHECKED_IN).count(),
         },
     )
 

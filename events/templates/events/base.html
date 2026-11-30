@@ -4,35 +4,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-
     <title>{% block title %}EntryPass{% endblock %}</title>
-
     <link rel="stylesheet" href="{% static 'events/styles.css' %}">
     <link rel="stylesheet" href="{% static 'events/experience.css' %}">
     {% block page_styles %}{% endblock %}
+    <link rel="stylesheet" href="{% static 'events/professional.css' %}">
+    <link rel="stylesheet" href="{% static 'events/eye-password.css' %}">
 </head>
 <body>
     <a class="ep-skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
         <div class="container header-inner">
-            <a class="brand" href="{% url 'events:list' %}">
-                <span class="brand-mark">E</span>
+            <a class="brand" href="{% url 'events:list' %}" aria-label="EntryPass home">
+                <span class="brand-mark" aria-hidden="true">E</span>
                 <span>EntryPass</span>
             </a>
-            <button type="button" class="ep-menu-toggle" data-menu-toggle aria-controls="primary-navigation" aria-expanded="false"><span class="ep-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>Menu</button>
+            <button type="button" class="ep-menu-toggle" data-menu-toggle aria-controls="primary-navigation" aria-expanded="false">
+                <span class="ep-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span>Menu
+            </button>
             <nav id="primary-navigation" class="header-links ep-main-nav" aria-label="Main navigation">
                 {% if user.is_authenticated and user.is_staff %}
-                <a class="nav-link" href="{% url 'checkin:dashboard' %}">Staff workspace</a>
-                <a class="nav-link" href="{% url 'events:list' %}">Events</a>
+                    <a class="nav-link" href="{% url 'checkin:dashboard' %}">Staff workspace</a>
+                    <a class="nav-link" href="{% url 'events:list' %}">Events</a>
+                    <form class="xp-logout-form" method="post" action="{% url 'checkin:logout' %}">
+                        {% csrf_token %}<button class="xp-logout-button" type="submit">Sign out</button>
+                    </form>
+                {% elif user.is_authenticated %}
+                    <a class="nav-link" href="{% url 'events:list' %}">Events</a>
+                    <a class="nav-link" href="{% url 'registrations:lookup' %}">Find ticket</a>
+                    <a class="nav-link" href="{% url 'accounts:tickets' %}">My tickets</a>
+                    <form class="xp-logout-form" method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}<button class="xp-logout-button" type="submit">Sign out</button>
+                    </form>
                 {% else %}
-                <a class="nav-link" href="{% url 'events:list' %}">Events</a>
-                <a class="nav-link" href="{% url 'registrations:lookup' %}">Find ticket</a>
-                {% if user.is_authenticated %}
-                <a class="nav-link" href="{% url 'accounts:tickets' %}">My tickets</a>
-                {% else %}
-                <a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a>
-                <a class="nav-link ep-nav-cta" href="{% url 'accounts:register' %}">Create account</a>
-                {% endif %}
+                    <a class="nav-link" href="{% url 'events:list' %}">Events</a>
+                    <a class="nav-link" href="{% url 'registrations:lookup' %}">Find ticket</a>
+                    <a class="nav-link" href="{% url 'accounts:login' %}">Sign in</a>
+                    <a class="nav-link ep-nav-cta" href="{% url 'accounts:register' %}">Create account</a>
                 {% endif %}
             </nav>
         </div>
@@ -41,7 +49,10 @@
         {% block content %}{% endblock %}
     </main>
     <footer class="site-footer ep-site-footer">
-        <div class="container footer-inner"><span>EntryPass / Events made easier</span><div class="ep-footer-meta"><span>Event registration &amp; check-in</span><a href="{% url 'checkin:login' %}">Staff access</a></div></div>
+        <div class="container footer-inner">
+            <span>© EntryPass</span>
+            <div class="ep-footer-meta"><span>Event registration and check-in</span><a href="{% url 'checkin:login' %}">Staff access</a></div>
+        </div>
     </footer>
     <script src="{% static 'events/experience.js' %}" defer></script>
 </body>

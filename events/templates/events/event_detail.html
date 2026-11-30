@@ -1,76 +1,52 @@
-
 {% extends "events/base.html" %}
-
 {% block title %}{{ event.title }} | EntryPass{% endblock %}
-
 {% block content %}
-<a class="back-link" href="{% url 'events:list' %}">
-    &larr; Back to events
-</a>
-
-<section class="detail-layout">
-    <div class="detail-main">
-        <p class="eyebrow">EVENT DETAILS</p>
-        <h1>{{ event.title }}</h1>
-
-        <div class="detail-description">
-            <h2>About this event</h2>
-            <p>{{ event.description|linebreaksbr }}</p>
-        </div>
-    </div>
-
-    <aside class="detail-sidebar">
-        <div class="summary-card">
+<div class="xp-page xp-event-page">
+    <a class="xp-back" href="{% url 'events:list' %}">← All events</a>
+    <div class="xp-event-layout">
+        <article class="xp-event-primary">
+            <h1>{{ event.title }}</h1>
+            <div class="xp-event-description">{{ event.description|linebreaksbr }}</div>
             <h2>Event information</h2>
-
-            <div class="summary-item">
-                <span class="meta-label">DATE</span>
-                <strong>{{ event.starts_at|date:"F j, Y" }}</strong>
-            </div>
-
-            <div class="summary-item">
-                <span class="meta-label">TIME</span>
-                <strong>
-                    {{ event.starts_at|time:"g:i A" }} –
-                    {{ event.ends_at|time:"g:i A" }}
-                </strong>
-                <span class="muted">Philippine Standard Time</span>
-            </div>
-
-            <div class="summary-item">
-                <span class="meta-label">VENUE</span>
-                <strong>{{ event.venue }}</strong>
-            </div>
-
-            <div class="summary-item">
-                <span class="meta-label">AVAILABILITY</span>
-                <strong>
-                    {{ event.spots_left }} of {{ event.capacity }}
-                    spots left
-                </strong>
-            </div>
-
+            <dl class="xp-facts">
+                <div><dt>Date</dt><dd>{{ event.starts_at|date:"l, F j, Y" }}</dd></div>
+                <div><dt>Time</dt><dd>{{ event.starts_at|time:"g:i A" }} – {{ event.ends_at|time:"g:i A" }} <span>PHT</span></dd></div>
+                <div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
+            </dl>
+            <p class="xp-subtle-note">Bring your confirmed QR ticket on the event day. You can retrieve it later from My Tickets if you register while signed in.</p>
+        </article>
+        <aside class="xp-booking" aria-labelledby="xp-booking-heading">
+            <h2 id="xp-booking-heading">Registration</h2>
+            <div class="xp-capacity"><strong>{{ event.spots_left }} seats left</strong><span>of {{ event.capacity }} total</span></div>
+            <progress max="{{ event.capacity }}" value="{{ event.registered_count }}" aria-label="{{ event.registered_count }} seats reserved out of {{ event.capacity }}"></progress>
             {% if event.has_ended %}
-                <p class="notice">This event has ended.</p>
+                <p class="xp-notice">This event has ended.</p>
             {% elif event.has_started %}
-                <p class="notice">Registration is closed.</p>
+                <p class="xp-notice">Registration has closed because the event has started.</p>
             {% elif not event.registration_open %}
-                <button class="button" disabled>Event full</button>
-                <a href="{% url 'registrations:waitlist' event.pk %}"
-                   class="button button-link" style="margin-top:12px;">Join waitlist</a>
-                <p class="helper-text">{{ event.waitlist_count }} already waiting. Join the queue for a chance to be promoted.</p>
+                {% if event.spots_left > 0 %}
+                    <p class="xp-notice">There is an active waitlist. New registrations join the queue so earlier attendees keep their place.</p>
+                {% else %}
+                    <p class="xp-notice">All confirmed seats are taken.</p>
+                {% endif %}
+                {% if user.is_authenticated and not user.is_staff %}
+                    <a class="xp-primary-action" href="{% url 'registrations:waitlist' event.pk %}">Join the waitlist</a>
+                {% elif not user.is_authenticated %}
+                    <a class="xp-primary-action" href="{% url 'accounts:login' %}?next={% url 'registrations:waitlist' event.pk %}">Sign in to join waitlist</a>
+                {% else %}<p class="xp-notice">Staff accounts cannot make attendee reservations.</p>{% endif %}
+                <p class="xp-small">{{ event.waitlist_count }} person{{ event.waitlist_count|pluralize }} waiting. A place is not guaranteed.</p>
             {% else %}
-                <a
-                    href="{% url 'registrations:register' event.pk %}"
-                    class="button button-link"
-                >
-                    Register for this event
-                </a>
-                <p class="helper-text">
-                    Registration is free. Limited seats available.
-                </p>
+                {% if user.is_authenticated and not user.is_staff %}
+                    <a class="xp-primary-action" href="{% url 'registrations:register' event.pk %}">Register for this event</a>
+                {% elif not user.is_authenticated %}
+                    <a class="xp-primary-action" href="{% url 'accounts:login' %}?next={% url 'registrations:register' event.pk %}">Register for this event</a>
+                {% else %}<p class="xp-notice">Staff accounts cannot make attendee reservations.</p>{% endif %}
+                <p class="xp-small">Free registration · One ticket per attendee</p>
             {% endif %}
-        </div>
-    </aside>
-</section>
+            {% if not user.is_authenticated and not event.has_started %}
+                <p class="xp-account-tip">You'll return to this event after signing in. New here? You can create an account on the sign-in page.</p>
+            {% endif %}
+        </aside>
+    </div>
+</div>
 {% endblock %}

@@ -13,7 +13,7 @@
   <div class="wl-layout">
     <section class="wl-panel">
       <h2>Attendee details</h2>
-      <p class="wl-muted">We will save your place in line. No entry QR is issued until your registration is confirmed.</p>
+      <p class="wl-muted">We will save your place in line under <strong>{{ user.email }}</strong>. Your account email is fixed. No entry QR is issued until your registration is confirmed.</p>
       {% if form.non_field_errors %}<div class="wl-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
       <form method="post" novalidate>
         {% csrf_token %}

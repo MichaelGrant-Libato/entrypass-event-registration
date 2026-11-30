@@ -26,7 +26,7 @@ class WaitlistTests(TestCase):
             username='queue_staff', password='LongTestPassword123!', is_staff=True,
         )
         self.visitor = User.objects.create_user(
-            username='queue_visitor', password='LongTestPassword123!',
+            username='queue_visitor', email='guest1@example.com', password='LongTestPassword123!',
         )
 
     def _registration(self, email, name, status=Registration.Status.CONFIRMED):
@@ -89,6 +89,7 @@ class WaitlistTests(TestCase):
         self.assertNotContains(response, 'data:image/png;base64')
 
     def test_attendee_can_join_via_form(self):
+        self.client.force_login(self.visitor)
         response = self.client.post(reverse('registrations:waitlist', args=[self.event.pk]), {
             'full_name':'Guest One', 'email':'guest1@example.com', 'mobile':'09171234567',
         })
@@ -96,6 +97,7 @@ class WaitlistTests(TestCase):
         self.assertTrue(Registration.objects.filter(event=self.event, email='guest1@example.com', status='waitlisted').exists())
 
     def test_attendee_form_rejects_invalid_mobile(self):
+        self.client.force_login(self.visitor)
         response = self.client.post(reverse('registrations:waitlist', args=[self.event.pk]), {
             'full_name':'Guest One', 'email':'guest1@example.com', 'mobile':'0917123456',
         })

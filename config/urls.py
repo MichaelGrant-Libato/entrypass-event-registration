@@ -21,12 +21,24 @@ def _admin_access(request):
     return request.user.is_authenticated and request.user.is_active and request.user.is_superuser
 
 admin.site.has_permission = _admin_access
+admin.site.site_header = "EntryPass administration"
+admin.site.site_title = "EntryPass admin"
+admin.site.index_title = "Overview"
 from django.urls import include, path
+from config.admin_dashboard import admin_dashboard
 
 urlpatterns = [
+    path('control/', include('operations.urls')),
+
+    path("admin/", admin.site.admin_view(admin_dashboard), name="admin_dashboard"),
     path("admin/", admin.site.urls),
     path("account/", include("accounts.urls")),
     path("staff/", include("checkin.urls")),
     path("registrations/", include("registrations.urls")),
     path("", include("events.urls")),
 ]
+
+# Only superusers may sign in to the EntryPass administrator portal.
+from config.admin_auth import SuperuserOnlyAdminAuthenticationForm
+admin.site.login_template = "admin/entrypass_login.html"
+admin.site.login_form = SuperuserOnlyAdminAuthenticationForm
