@@ -1,4 +1,3 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
@@ -8,8 +7,8 @@
 
     <title>{% block title %}EntryPass{% endblock %}</title>
 
-    <link rel="stylesheet"
-          href="{% static 'events/styles.css' %}">
+    <link rel="stylesheet" href="{% static 'events/styles.css' %}">
+    {% block page_styles %}{% endblock %}
 </head>
 <body>
     <header class="site-header">
@@ -18,28 +17,16 @@
                 <span class="brand-mark">E</span>
                 <span>EntryPass</span>
             </a>
-
             <nav class="header-links" aria-label="Main navigation">
-                <a class="nav-link" href="{% url 'events:list' %}">
-                    Events
-                </a>
-
-                <a class="nav-link" href="{% url 'registrations:lookup' %}">
-                    Find ticket
-                </a>
-
-                <a class="nav-link" href="{% url 'checkin:dashboard' %}">
-                    Staff
-                </a>
+                <a class="nav-link" href="{% url 'events:list' %}">Events</a>
+                <a class="nav-link" href="{% url 'registrations:lookup' %}">Find ticket</a>
+                <a class="nav-link" href="{% url 'checkin:dashboard' %}">Staff</a>
             </nav>
-
         </div>
     </header>
-
     <main id="main-content" class="container main-content">
         {% block content %}{% endblock %}
     </main>
-
     <footer class="site-footer">
         <div class="container footer-inner">
             <span>EntryPass</span>
