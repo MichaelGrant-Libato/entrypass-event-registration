@@ -1,0 +1,52 @@
+{% extends "events/base.html" %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Event{% else %}Create Event{% endif %} | EntryPass{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'events/event-management.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="em-shell em-form-shell">
+    <div class="em-topline">
+        <a href="{% url 'events:manage' %}" class="em-back">&larr; All events</a>
+        <span class="em-index">ENTRYPASS / EVENT OPERATIONS</span>
+    </div>
+    <header class="em-header">
+        <div>
+            <p class="em-kicker">EVENT OPERATIONS / 02</p>
+            <h1>{% if is_edit %}Edit event{% else %}New event{% endif %}<span class="em-period">.</span></h1>
+            <p class="em-intro">Manage public event information, admission capacity, and publication status.</p>
+        </div>
+    </header>
+
+    <div class="em-form-grid">
+        <form method="post" class="em-form-panel" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="em-errors" role="alert">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+                <div class="em-field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                    {{ field }}
+                    {% if field.help_text %}<p class="em-help">{{ field.help_text }}</p>{% endif %}
+                    {% for error in field.errors %}<p class="em-field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <div class="em-actions">
+                <button class="em-button" type="submit">{% if is_edit %}Save changes{% else %}Create event{% endif %}</button>
+                <a class="em-cancel" href="{% url 'events:manage' %}">Cancel</a>
+            </div>
+        </form>
+        <aside class="em-side-note">
+            <p class="em-kicker">EVENT STATUS</p>
+            <h2>Publish when ready.</h2>
+            <p><strong>Draft</strong> events stay hidden from attendees.</p>
+            <p><strong>Published</strong> events appear in the event directory and accept registration until they begin or reach capacity.</p>
+            <p><strong>Closed</strong> events stop accepting registrations.</p>
+            <p class="em-fine-print">Capacity cannot be reduced below the number of confirmed or checked-in attendees.</p>
+        </aside>
+    </div>
+</div>
+{% endblock %}

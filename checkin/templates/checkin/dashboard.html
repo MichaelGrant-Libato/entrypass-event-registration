@@ -13,6 +13,7 @@
             Select an event to manage attendance
             and verify registrations.
         </p>
+        <p><a href="{% url 'events:manage' %}" class="staff-checkin-link">Manage events &rarr;</a></p>
     </div>
 
     <form method="post"
@@ -77,8 +78,7 @@
         <div class="empty-state">
             <h3>No events available</h3>
             <p>
-                Create an event through the administration
-                panel to get started.
+                Use Manage events to create your first event.
             </p>
         </div>
         {% endfor %}

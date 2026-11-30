@@ -1,0 +1,58 @@
+{% extends "events/base.html" %}
+{% load static %}
+
+{% block title %}Manage Events | EntryPass{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'events/event-management.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="em-shell">
+    <div class="em-topline">
+        <a href="{% url 'checkin:dashboard' %}" class="em-back">&larr; Staff workspace</a>
+        <span class="em-index">ENTRYPASS / EVENT OPERATIONS</span>
+    </div>
+
+    <header class="em-header">
+        <div>
+            <p class="em-kicker">EVENT OPERATIONS / 01</p>
+            <h1>Manage events<span class="em-period">.</span></h1>
+            <p class="em-intro">Create, publish, and maintain the events your attendees see.</p>
+        </div>
+        <a href="{% url 'events:manage_create' %}" class="em-button">+ Create event</a>
+    </header>
+
+    {% if messages %}
+    <div class="em-notices" role="status">
+        {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <section aria-label="Managed events">
+        <div class="em-section-head">
+            <h2>Event directory</h2>
+            <span>{{ events|length }} event{{ events|length|pluralize }}</span>
+        </div>
+        <div class="em-table-wrap">
+            <table class="em-table">
+                <thead>
+                    <tr><th scope="col">Event</th><th scope="col">Schedule</th><th scope="col">Capacity</th><th scope="col">Status</th><th scope="col">Action</th></tr>
+                </thead>
+                <tbody>
+                {% for event in events %}
+                    <tr>
+                        <td><strong>{{ event.title }}</strong><small>{{ event.venue }}</small></td>
+                        <td>{{ event.starts_at|date:"M j, Y" }}<small>{{ event.starts_at|time:"g:i A" }} PHT</small></td>
+                        <td>{{ event.confirmed_count }} / {{ event.capacity }}</td>
+                        <td><span class="em-status em-status-{{ event.status }}">{{ event.get_status_display }}</span></td>
+                        <td><a class="em-edit" href="{% url 'events:manage_edit' event.pk %}">Edit &rarr;</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="em-empty">No events yet. Create your first event to get started.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}
