@@ -56,6 +56,9 @@
                 <p class="notice">Registration is closed.</p>
             {% elif not event.registration_open %}
                 <button class="button" disabled>Event full</button>
+                <a href="{% url 'registrations:waitlist' event.pk %}"
+                   class="button button-link" style="margin-top:12px;">Join waitlist</a>
+                <p class="helper-text">{{ event.waitlist_count }} already waiting. Join the queue for a chance to be promoted.</p>
             {% else %}
                 <a
                     href="{% url 'registrations:register' event.pk %}"

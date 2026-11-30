@@ -2,6 +2,8 @@
 {% extends "events/base.html" %}
 
 {% block title %}Event Check-in | EntryPass{% endblock %}
+{% load static %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}">{% endblock %}
 
 {% block content %}
 <a href="{% url 'checkin:dashboard' %}" class="back-link">
@@ -55,6 +57,10 @@
                     at
                     {{ result.registration.checked_in_at|time:"g:i A" }}.
                 </p>
+
+            {% elif result.status == "waitlisted" %}
+                <strong>On waitlist — not confirmed</strong>
+                <p>This attendee is still waiting for a confirmed seat. Entry is not permitted.</p>
 
             {% elif result.status == "invalid_ticket" %}
                 <strong>Invalid ticket</strong>

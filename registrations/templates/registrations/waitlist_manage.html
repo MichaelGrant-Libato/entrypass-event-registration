@@ -1,0 +1,39 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% block title %}Manage Waitlist | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}">{% endblock %}
+{% block content %}
+<div class="wl-shell">
+  <a class="wl-back" href="{% url 'events:manage' %}">&larr; Manage events</a>
+  <header class="wl-heading wl-heading-row">
+    <div>
+      <p class="wl-overline">ENTRYPASS / STAFF OPERATIONS</p>
+      <h1>Waitlist<span class="wl-accent">.</span></h1>
+      <p>{{ event.title }} · {{ event.starts_at|date:'M j, Y' }}</p>
+    </div>
+    <div class="wl-metrics">
+      <div><span>Confirmed seats</span><strong>{{ taken }} / {{ event.capacity }}</strong></div>
+      <div><span>Waiting</span><strong>{{ waiting|length }}</strong></div>
+    </div>
+  </header>
+  {% if messages %}{% for message in messages %}
+    <div class="wl-alert {% if message.tags == 'success' %}wl-success{% endif %}" role="status">{{ message }}</div>
+  {% endfor %}{% endif %}
+  <section class="wl-panel wl-list-panel">
+    <div class="wl-section-bar"><h2>Queue order</h2><span>Oldest registration first</span></div>
+    {% for attendee in waiting %}
+    <div class="wl-person">
+      <div class="wl-position">{{ forloop.counter|stringformat:'02d' }}</div>
+      <div class="wl-person-info"><strong>{{ attendee.full_name }}</strong><span>{{ attendee.email }}</span></div>
+      <div class="wl-person-time">{{ attendee.registered_at|date:'M j, Y' }} · {{ attendee.registered_at|time:'g:i A' }}</div>
+      {% if forloop.first %}<span class="wl-next">Next in line</span>{% endif %}
+    </div>
+    {% empty %}<p class="wl-empty">There are no attendees waiting for this event.</p>{% endfor %}
+    <form class="wl-promotion" method="post">
+      {% csrf_token %}
+      <p>Promotion confirms only the first person in line. An available seat is required.</p>
+      <button class="wl-button" type="submit" {% if not can_promote %}disabled{% endif %}>Promote next attendee <span aria-hidden="true">↗</span></button>
+    </form>
+  </section>
+</div>
+{% endblock %}

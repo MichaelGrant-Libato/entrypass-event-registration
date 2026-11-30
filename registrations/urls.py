@@ -1,7 +1,7 @@
 
 from django.urls import path
 
-from . import views
+from . import views, waitlist_views
 
 app_name = "registrations"
 
@@ -10,6 +10,11 @@ urlpatterns = [
         "events/<int:event_id>/register/",
         views.event_registration,
         name="register",
+    ),
+    path(
+        "events/<int:event_id>/waitlist/",
+        waitlist_views.event_waitlist,
+        name="waitlist",
     ),
     path(
         "confirmation/",

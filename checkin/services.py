@@ -53,6 +53,9 @@ def check_in_ticket(*, event, ticket_code, staff_user):
             registration=registration,
         )
 
+    if registration.status == Registration.Status.WAITLISTED:
+        return CheckInResult(status="waitlisted", registration=registration)
+
     if registration.status != Registration.Status.CONFIRMED:
         return CheckInResult(status="invalid_ticket")
 

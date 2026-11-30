@@ -10,6 +10,10 @@ from .models import Event
 def events_with_counts():
     """Include confirmed attendance counts in event queries."""
     return Event.objects.annotate(
+        waitlist_count=Count(
+            "registrations",
+            filter=Q(registrations__status=Registration.Status.WAITLISTED),
+        ),
         registered_count=Count(
             "registrations",
             filter=Q(
@@ -31,6 +35,7 @@ def prepare_event(event, now):
     event.has_ended = event.ends_at <= now
     event.registration_open = (
         not event.has_started and event.spots_left > 0
+        and event.waitlist_count == 0
     )
     return event
 
