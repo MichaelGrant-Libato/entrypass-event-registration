@@ -72,6 +72,15 @@ def register_attendee(*, event_id, full_name, email, mobile):
                     "This email is already registered for the event.",
                 )
 
+            # Preserve FIFO fairness: new registrations cannot bypass a waiting queue.
+            if Registration.objects.filter(
+                event=event, status=Registration.Status.WAITLISTED,
+            ).exists():
+                raise RegistrationError(
+                    "full",
+                    "This event has a waitlist. Please join the queue.",
+                )
+
             registered_count = Registration.objects.filter(
                 event=event,
                 status__in=CAPACITY_STATUSES,

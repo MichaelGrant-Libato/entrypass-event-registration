@@ -45,7 +45,10 @@
                         <td>{{ event.starts_at|date:"M j, Y" }}<small>{{ event.starts_at|time:"g:i A" }} PHT</small></td>
                         <td>{{ event.confirmed_count }} / {{ event.capacity }}</td>
                         <td><span class="em-status em-status-{{ event.status }}">{{ event.get_status_display }}</span></td>
-                        <td><a class="em-edit" href="{% url 'events:manage_edit' event.pk %}">Edit &rarr;</a></td>
+                        <td>
+                                                  <a class="em-edit" href="{% url 'events:manage_edit' event.pk %}">Edit &rarr;</a>
+                                                  <a class="em-edit" href="{% url 'events:manage_waitlist' event.pk %}" style="display:block;margin-top:8px;">Waitlist &rarr;</a>
+                                                </td>
                     </tr>
                 {% empty %}
                     <tr><td colspan="5" class="em-empty">No events yet. Create your first event to get started.</td></tr>

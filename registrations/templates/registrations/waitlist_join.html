@@ -1,0 +1,41 @@
+{% extends 'events/base.html' %}
+{% load static %}
+{% block title %}Join Waitlist | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}">{% endblock %}
+{% block content %}
+<div class="wl-shell">
+  <a class="wl-back" href="{% url 'events:detail' event.pk %}">&larr; Event details</a>
+  <header class="wl-heading">
+    <p class="wl-overline">ENTRYPASS / RESERVATIONS</p>
+    <h1>Join the waitlist<span class="wl-accent">.</span></h1>
+    <p>All confirmed seats are taken. Join the queue and receive a confirmed ticket if staff promote your registration.</p>
+  </header>
+  <div class="wl-layout">
+    <section class="wl-panel">
+      <h2>Attendee details</h2>
+      <p class="wl-muted">We will save your place in line. No entry QR is issued until your registration is confirmed.</p>
+      {% if form.non_field_errors %}<div class="wl-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="wl-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }} <span aria-hidden="true">*</span></label>
+            {{ field }}
+            {% for error in field.errors %}<p class="wl-error" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        <button class="wl-button" type="submit">Join waitlist <span aria-hidden="true">↗</span></button>
+      </form>
+    </section>
+    <aside class="wl-aside">
+      <p class="wl-overline">EVENT / AT CAPACITY</p>
+      <h2>{{ event.title }}</h2>
+      <p>{{ event.starts_at|date:'d F Y' }} · {{ event.starts_at|time:'g:i A' }} PHT</p>
+      <p>{{ event.venue }}</p>
+      <div class="wl-fact"><span>Capacity</span><strong>{{ event.capacity }} seats</strong></div>
+      <div class="wl-fact"><span>Currently waiting</span><strong>{{ waiting_count }}</strong></div>
+      <p class="wl-fine">Your exact queue position will be shown after joining. To return later, use your waitlist reference and email on Find ticket.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}

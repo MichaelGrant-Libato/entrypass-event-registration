@@ -1,29 +1,35 @@
 
 {% extends "events/base.html" %}
 
-{% block title %}Registration Confirmed | EntryPass{% endblock %}
+{% block title %}Registration Status | EntryPass{% endblock %}
 
 {% block content %}
 
 <div class="confirmation-wrapper">
     <section class="confirmation-card">
 
-        <div class="confirmation-icon" aria-hidden="true">
-            &#10003;
-        </div>
-
-        <p class="eyebrow">REGISTRATION CONFIRMED</p>
-
-        <h1>You're registered.</h1>
-
-        <p class="confirmation-description">
-            Your registration for
-            <strong>{{ registration.event.title }}</strong>
-            has been confirmed.
-        </p>
+        {% if registration.status == 'waitlisted' %}
+            <p class="eyebrow">WAITLIST / PENDING</p>
+            <h1>You're on the list.</h1>
+            <p class="confirmation-description">Your place in line for <strong>{{ registration.event.title }}</strong> is saved. This is not a confirmed booking.</p>
+            <div class="summary-card" style="margin-bottom:24px;padding:20px;">
+              <span class="meta-label">Waitlist position</span>
+              <strong style="display:block;font-size:36px;">#{{ queue_position }}</strong>
+              <p class="helper-text">You cannot check in yet. Check this page again with your reference and email after staff promotion.</p>
+            </div>
+        {% elif registration.status == 'cancelled' %}
+            <p class="eyebrow">REGISTRATION CANCELLED</p>
+            <h1>This ticket is cancelled.</h1>
+            <p class="confirmation-description">This reference is no longer valid for entry.</p>
+        {% else %}
+            <div class="confirmation-icon" aria-hidden="true">&#10003;</div>
+            <p class="eyebrow">REGISTRATION CONFIRMED</p>
+            <h1>You're registered.</h1>
+            <p class="confirmation-description">Your registration for <strong>{{ registration.event.title }}</strong> has been confirmed.</p>
+        {% endif %}
 
         <div class="ticket-reference-section">
-            <span class="meta-label">YOUR TICKET CODE</span>
+            <span class="meta-label">{% if registration.status == 'waitlisted' %}YOUR WAITLIST REFERENCE{% else %}YOUR TICKET CODE{% endif %}</span>
 
             <code class="ticket-reference">
                 {{ registration.ticket_code }}
@@ -34,6 +40,7 @@
             </p>
         </div>
 
+        {% if qr_code_data %}
         <section class="ticket-qr-section" aria-labelledby="qr-heading">
             <h2 id="qr-heading">Entry QR code</h2>
 
@@ -57,6 +64,7 @@
                 your registration.
             </p>
         </section>
+        {% endif %}
 
         <div class="confirmation-details">
             <div class="summary-item">

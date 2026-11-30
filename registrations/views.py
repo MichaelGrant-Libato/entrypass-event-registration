@@ -11,6 +11,7 @@ from .forms import AttendeeRegistrationForm, TicketLookupForm
 from .qr import generate_ticket_qr
 from .models import Registration
 from .services import RegistrationError, register_attendee
+from .waitlist import queue_position
 
 
 CAPACITY_STATUSES = [
@@ -96,14 +97,17 @@ def registration_confirmation(request):
         return redirect("events:list")
 
 
+    can_present_ticket = registration.status in (
+        Registration.Status.CONFIRMED, Registration.Status.CHECKED_IN,
+    )
     return render(
         request,
         "registrations/confirmation.html",
         {
             "registration": registration,
-            "qr_code_data": generate_ticket_qr(
-                registration.ticket_code
-            ),
+            "queue_position": queue_position(registration),
+            "qr_code_data": generate_ticket_qr(registration.ticket_code)
+            if can_present_ticket else None,
         },
     )
 

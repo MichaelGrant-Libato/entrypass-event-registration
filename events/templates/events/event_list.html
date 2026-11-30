@@ -115,7 +115,9 @@
                 <div class="ep-event-details">
                     <div class="ep-event-topline">
                         <span class="ep-event-serial">EVENT / {{ forloop.counter|stringformat:"02d" }}</span>
-                        {% if event.registration_open %}
+                        {% if event.waitlist_count %}
+                        <span class="ep-event-badge ep-event-badge-full">Waitlist open</span>
+                        {% elif event.registration_open %}
                         <span class="ep-event-badge ep-event-badge-open">Registration open</span>
                         {% else %}
                         <span class="ep-event-badge ep-event-badge-full">Fully booked</span>
