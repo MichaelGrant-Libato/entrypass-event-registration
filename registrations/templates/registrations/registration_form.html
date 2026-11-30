@@ -14,6 +14,9 @@
     <section>
         <p class="eyebrow">EVENT REGISTRATION</p>
         <h1>Reserve your spot</h1>
+        {% if not user.is_authenticated %}
+        <p class="helper-text">Want to keep your ticket available after you leave? <a href="{% url 'accounts:register' %}">Create an attendee account</a> or <a href="{% url 'accounts:login' %}">sign in</a> first.</p>
+        {% endif %}
         <p class="page-description">
             Complete the form below to register for
             {{ event.title }}.

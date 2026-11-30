@@ -31,9 +31,10 @@
         <div class="ticket-reference-section">
             <span class="meta-label">{% if registration.status == 'waitlisted' %}YOUR WAITLIST REFERENCE{% else %}YOUR TICKET CODE{% endif %}</span>
 
-            <code class="ticket-reference">
+            <code id="ep-confirmation-code" class="ticket-reference">
                 {{ registration.ticket_code }}
             </code>
+            <button class="ep-copy-inline" type="button" data-copy-target="ep-confirmation-code">Copy reference code</button>
 
             <p class="helper-text">
                 Keep this code for your records.
@@ -98,6 +99,11 @@
             Back to events
         </a>
 
+        {% if user.is_authenticated and not user.is_staff %}
+        <p class="ticket-help"><a href="{% url 'accounts:tickets' %}">View all my tickets &rarr;</a></p>
+        {% elif not user.is_authenticated %}
+        <p class="ticket-help">Want to find this ticket later? <a href="{% url 'accounts:register' %}">Create an account to save it</a>.</p>
+        {% endif %}
         <p class="ticket-help">
             Need to retrieve your ticket later?
             <a href="{% url 'registrations:lookup' %}">
