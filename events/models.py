@@ -50,3 +50,16 @@ class Event(models.Model):
                 raise ValidationError({
                     "ends_at": "End time must be after start time."
                 })
+
+        if self.pk and self.capacity is not None:
+            # Model validation also protects edits through Django admin.
+            confirmed = self.registrations.filter(
+                status__in=("confirmed", "checked_in"),
+            ).count()
+            if self.capacity < confirmed:
+                raise ValidationError({
+                    "capacity": (
+                        f"Capacity cannot be lower than {confirmed} "
+                        "confirmed attendees."
+                    )
+                })
