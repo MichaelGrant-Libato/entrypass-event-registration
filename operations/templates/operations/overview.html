@@ -1,0 +1,39 @@
+{% extends 'operations/base.html' %}
+{% block title %}Overview | EntryPass Control<div class="overview-grid secondary-overview">
+  <section class="panel"><div class="panel-head"><div><h2>Today's events</h2><p>Published events scheduled for today.</p></div></div>
+  {% if today %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Event</th><th>Starts</th><th>Reserved</th><th>Action</th></tr></thead><tbody>{% for event in today %}<tr><td><span class="table-title">{{ event.title }}</span></td><td>{{ event.starts_at|time:'g:i A' }}</td><td>{{ event.reserved_count }}/{{ event.capacity }}</td><td><a href="{% url 'checkin:event_checkin' event.pk %}" class="inline-link">Open check-in</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">No published events scheduled for today.</div>{% endif %}</section>
+  <section class="panel"><div class="panel-head"><div><h2>Recent check-ins</h2><p>Latest attendance actions.</p></div></div>
+  {% if recent_checkins %}<div class="activity-list">{% for record in recent_checkins %}<div><strong>{{ record.full_name }}</strong><span>{{ record.event.title }} · {{ record.checked_in_at|date:'M j, g:i A' }}</span><small>By {{ record.checked_in_by.username|default:'Unknown staff' }}</small></div>{% endfor %}</div>{% else %}<div class="empty-state">No recent check-ins.</div>{% endif %}</section>
+</div>
+{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Overview</h1><p>Event capacity, reservations and attendance across EntryPass.</p></div><div class="head-actions"><a class="button button-primary" href="{% url 'events:manage_create' %}">Create event</a></div></div>
+<div class="metrics" aria-label="Key metrics">
+  <a class="metric" href="{% url 'operations:events' %}"><span>Upcoming events</span><strong>{{ upcoming_count }}</strong><small>{{ total_events }} total events</small></a>
+  <a class="metric" href="{% url 'operations:registrations' %}?status=confirmed"><span>Active registrations</span><strong>{{ active_count }}</strong><small>Confirmed and checked-in</small></a>
+  <a class="metric" href="{% url 'operations:registrations' %}?status=waitlisted"><span>On waitlists</span><strong>{{ waiting_count }}</strong><small>Awaiting a confirmed seat</small></a>
+  <a class="metric" href="{% url 'operations:registrations' %}?status=checked_in"><span>Checked in</span><strong>{{ checked_count }}</strong><small>Attendance recorded</small></a>
+</div>
+<div class="overview-grid">
+  <section class="panel"><div class="panel-head"><div><h2>Upcoming events</h2><p>Confirmed occupancy and queue size.</p></div><a href="{% url 'operations:events' %}" class="inline-link">All events</a></div>
+    {% if upcoming %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Event</th><th>Date</th><th>Seats</th><th>Waiting</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>
+    {% for event in upcoming %}<tr><td><a class="table-title" href="{% url 'operations:events' %}?q={{ event.title|urlencode }}">{{ event.title }}</a><span class="cell-sub">{{ event.venue }}</span></td><td>{{ event.starts_at|date:'M j, Y' }}<span class="cell-sub">{{ event.starts_at|time:'g:i A' }}</span></td><td><strong>{{ event.reserved_count }}/{{ event.capacity }}</strong><span class="meter"><span style="width:{{ event.fill_percent }}%"></span></span></td><td>{{ event.waiting_count }}</td><td><a class="inline-link" href="{% url 'events:manage_edit' event.pk %}">Edit</a></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty-state"><h3>No upcoming published events</h3><p>Create an event or publish a draft to show it here.</p><a class="button button-secondary" href="{% url 'events:manage_create' %}">Create event</a></div>{% endif %}
+  </section>
+  <aside class="panel quick-panel"><div class="panel-head"><div><h2>Common tasks</h2><p>Direct access to event operations.</p></div></div>
+    <a href="{% url 'operations:staff_create' %}" class="task-link"><strong>Add a staff account</strong><span>Issue credentials for event operations</span></a>
+    <a href="{% url 'operations:registrations' %}" class="task-link"><strong>Find a registration</strong><span>Search by attendee, email or ticket reference</span></a>
+    <a href="{% url 'operations:events' %}?when=upcoming" class="task-link"><strong>Manage waitlists</strong><span>Open an event's FIFO queue</span></a>
+    <a href="{% url 'checkin:dashboard' %}" class="task-link"><strong>Open check-in</strong><span>Verify tickets on event day</span></a>
+  </aside>
+</div>
+<section class="panel"><div class="panel-head"><div><h2>Recent registrations</h2><p>Latest bookings, including waitlisted attendees.</p></div><a href="{% url 'operations:registrations' %}" class="inline-link">View registrations</a></div>
+{% if recent %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Attendee</th><th>Event</th><th>Status</th><th>Registered</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>{% for record in recent %}<tr><td><span class="table-title">{{ record.full_name }}</span><span class="cell-sub">{{ record.email }}</span></td><td>{{ record.event.title }}</td><td><span class="status status-{{ record.status }}">{{ record.get_status_display }}</span></td><td>{{ record.registered_at|date:'M j, Y' }}</td><td><a class="inline-link" href="{% url 'operations:registration' record.pk %}">Details</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">No registrations yet.</div>{% endif %}
+</section>
+<div class="overview-grid secondary-overview">
+  <section class="panel"><div class="panel-head"><div><h2>Today's events</h2><p>Published events scheduled for today.</p></div></div>
+  {% if today %}<div class="table-scroll"><table class="data-table"><thead><tr><th>Event</th><th>Starts</th><th>Reserved</th><th>Action</th></tr></thead><tbody>{% for event in today %}<tr><td><span class="table-title">{{ event.title }}</span></td><td>{{ event.starts_at|time:'g:i A' }}</td><td>{{ event.reserved_count }}/{{ event.capacity }}</td><td><a href="{% url 'checkin:event_checkin' event.pk %}" class="inline-link">Open check-in</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state">No published events scheduled for today.</div>{% endif %}</section>
+  <section class="panel"><div class="panel-head"><div><h2>Recent check-ins</h2><p>Latest attendance actions.</p></div></div>
+  {% if recent_checkins %}<div class="activity-list">{% for record in recent_checkins %}<div><strong>{{ record.full_name }}</strong><span>{{ record.event.title }} · {{ record.checked_in_at|date:'M j, g:i A' }}</span><small>By {{ record.checked_in_by.username|default:'Unknown staff' }}</small></div>{% endfor %}</div>{% else %}<div class="empty-state">No recent check-ins.</div>{% endif %}</section>
+</div>
+{% endblock %}

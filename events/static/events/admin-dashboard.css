@@ -1,0 +1,51 @@
+/* EntryPass admin overview. Limited to the custom Django admin landing page. */
+#content { max-width: none; }
+#content h1 { font-weight: 700; }
+.adm-dashboard { --adm-ink: #17282d; --adm-green: #275748; --adm-line: #d9dfd9; --adm-muted: #64726c; color: var(--adm-ink); width: min(1400px, 100%); margin: 0 auto; padding: 10px 0 44px; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.adm-dashboard a { color: #225c4a; }
+.adm-dashboard a:focus-visible { outline: 3px solid #c67952; outline-offset: 3px; }
+.adm-heading { display: flex; align-items: center; justify-content: space-between; gap: 25px; padding: 15px 0 30px; border-bottom: 1px solid var(--adm-line); }
+.adm-heading h1 { font-size: clamp(30px, 3vw, 40px); line-height: 1.1; margin: 0 0 8px; letter-spacing: -.035em; color: var(--adm-ink); }
+.adm-heading p { margin: 0; color: var(--adm-muted); font-size: 14px; }
+.adm-action { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 11px 17px; text-decoration: none !important; font-size: 13px; font-weight: 650; white-space: nowrap; border: 1px solid var(--adm-green); }
+.adm-action.adm-primary { color: white; background: var(--adm-green); }
+.adm-action.adm-primary:hover { background: #183e34; }
+.adm-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 24px 0; }
+.adm-metric { border: 1px solid var(--adm-line); border-top: 3px solid #477763; background: #fffefa; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+.adm-metric:nth-child(3) { border-top-color: #bd7654; }
+.adm-metric > span { color: #455b52; font-size: 13px; font-weight: 650; }
+.adm-metric strong { color: var(--adm-ink); font-size: 34px; line-height: 1; letter-spacing: -.04em; }
+.adm-metric small { color: var(--adm-muted); font-size: 11px; line-height: 1.45; }
+.adm-grid { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(275px, .9fr); align-items: start; gap: 20px; }
+.adm-panel { border: 1px solid var(--adm-line); background: #fffefa; min-width: 0; margin-bottom: 20px; }
+.adm-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 22px 24px; border-bottom: 1px solid var(--adm-line); }
+.adm-panel-head h2 { margin: 0 0 4px; color: var(--adm-ink); font-size: 18px; font-weight: 700; }
+.adm-panel-head p { color: var(--adm-muted); font-size: 12px; margin: 0; }
+.adm-panel-head > a { font-size: 12px; font-weight: 650; white-space: nowrap; }
+.adm-table-scroll { overflow-x: auto; }
+.adm-table { border: 0; border-collapse: collapse; width: 100%; min-width: 580px; margin: 0; table-layout: auto; }
+.adm-table th,.adm-table td { border-bottom: 1px solid #e4e8e2; padding: 14px 18px; text-align: left; font-size: 12px; background: transparent; vertical-align: middle; color: var(--adm-ink); }
+.adm-table thead th { background: #f4f5f0; text-transform: none; color: #566a61; font-size: 11px; font-weight: 750; }
+.adm-table tbody tr:last-child td { border-bottom: 0; }
+.adm-table small { display: block; color: #69786f; margin-top: 3px; font-size: 11px; }
+.adm-event-title { font-weight: 700; text-decoration: none; }
+.adm-event-title:hover { text-decoration: underline; }
+.adm-quantity { display: block; white-space: nowrap; }
+.adm-table progress { display: block; height: 5px; width: 95px; margin-top: 7px; accent-color: var(--adm-green); }
+.adm-empty { color: var(--adm-muted) !important; padding: 26px !important; }
+.adm-user-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 24px; border-bottom: 1px solid var(--adm-line); }
+.adm-user-stats > div { display: flex; flex-direction: column; gap: 8px; }
+.adm-user-stats strong { font-size: 28px; line-height: 1; color: var(--adm-ink); }
+.adm-user-stats span { font-size: 11px; color: var(--adm-muted); }
+.adm-shortcuts { display: flex; flex-direction: column; }
+.adm-shortcuts > a { display: flex; flex-direction: column; gap: 5px; padding: 15px 24px; text-decoration: none; border-bottom: 1px solid var(--adm-line); }
+.adm-shortcuts > a:last-child { border-bottom: 0; }
+.adm-shortcuts > a:hover { background: #f2f6f0; }
+.adm-shortcuts > a span { font-size: 13px; font-weight: 750; color: #245542; }
+.adm-shortcuts > a small { font-size: 11px; color: var(--adm-muted); line-height: 1.5; }
+.adm-status { display: inline-block; padding: 4px 8px; background: #e6ede9; color: #315947; font-size: 11px; font-weight: 650; white-space: nowrap; }
+.adm-status-checked_in { background: #e4edf3; color: #315d6b; }
+.adm-status-waitlisted { background: #f7e9dc; color: #8c593c; }
+.adm-status-cancelled { background: #f3e3e1; color: #8a4039; }
+@media (max-width: 1080px) { .adm-grid { grid-template-columns: 1fr; } .adm-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 550px) { .adm-heading { align-items: start; flex-direction: column; } .adm-metrics { gap: 9px; } .adm-metric { padding: 13px; } .adm-metric strong { font-size: 26px; } .adm-panel-head { padding: 16px; } .adm-user-stats { padding: 18px; } .adm-shortcuts > a { padding: 15px 18px; } }

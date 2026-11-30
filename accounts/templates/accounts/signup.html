@@ -1,29 +1,40 @@
 {% extends "events/base.html" %}
-{% load static %}
-{% block title %}Create Attendee Account | EntryPass{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block title %}Create account | EntryPass{% endblock %}
 {% block content %}
-<section class="ac-shell ep-auth-shell">
-  <div class="ep-auth-topline"><span class="ac-kicker">ENTRYPASS / ATTENDEE PORTAL</span><span class="ep-step-index">00 — JOIN</span></div>
-  <h1>More experiences. One account<span class="ac-dot">.</span></h1>
-  <p class="ac-subtitle">Create an attendee account to make tickets easy to find, even after you leave the registration page.</p>
-  <form class="ac-panel ep-auth-panel" method="post" novalidate data-loading-form>
-    {% csrf_token %}
-    {% if form.non_field_errors %}<div class="ep-form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
-    {% for field in form %}
-      <div class="ac-field ep-password-field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        <div class="ep-input-wrap">
-          {{ field }}
-          {% if field.field.widget.input_type == 'password' %}<button type="button" class="ep-password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button>{% endif %}
+<div class="xp-page xp-signup-page">
+    <a class="xp-back" href="{% url 'events:list' %}">← Events</a>
+    <div class="xp-signup-layout">
+        <div class="xp-signup-intro">
+            <h1>Create an account</h1>
+            <p>Keep your registrations in one place. Sign in later to view your tickets, QR codes, and waitlist status.</p>
+            <ul class="xp-benefits">
+                <li>Find your tickets after leaving the registration page</li>
+                <li>See whether you are confirmed or waitlisted</li>
+                <li>Access a QR ticket when your seat is confirmed</li>
+            </ul>
+            <p class="xp-muted">Already have an account? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
         </div>
-        {% if field.help_text %}<small class="ep-help">{{ field.help_text }}</small>{% endif %}
-        {% for error in field.errors %}<small class="ac-error" role="alert">{{ error }}</small>{% endfor %}
-      </div>
-    {% endfor %}
-    <button class="ac-btn ep-auth-submit" type="submit">Create attendee account <span aria-hidden="true">↗</span></button>
-  </form>
-  <p class="ac-footnote">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
-  <p class="ac-footnote">Staff access is issued separately by an EntryPass administrator.</p>
-</section>
+        <div class="xp-signup-form-wrap">
+            <form class="xp-form xp-auth-card" method="post" novalidate data-loading-form>
+                {% csrf_token %}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <h2>Account details</h2>
+                {% if form.non_field_errors %}<div class="xp-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                {% for field in form %}
+                    <div class="xp-field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        <div class="ep-input-wrap">
+                            {{ field }}
+                            {% if field.field.widget.input_type == 'password' %}<button class="ep-password-toggle" type="button" data-toggle-password aria-pressed="false" aria-label="Show password">Show</button>{% endif %}
+                        </div>
+                        {% if field.help_text %}<div class="xp-password-help">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<p class="xp-field-error" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+                <button class="xp-primary-action" type="submit">Create account</button>
+            </form>
+            <p class="xp-form-footnote">Staff accounts are created by an administrator. They cannot be registered here.</p>
+        </div>
+    </div>
+</div>
 {% endblock %}

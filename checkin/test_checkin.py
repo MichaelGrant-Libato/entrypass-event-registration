@@ -170,7 +170,8 @@ class TicketCheckInTests(TestCase):
 
         response = self.submit_ticket()
 
-        self.assertContains(response, "Invalid ticket")
+        self.assertContains(response, "Cancelled")
+        self.assertContains(response, "The ticket is no longer valid for entry.")
 
     def test_checkin_blocked_before_event_day(self):
         self.event.starts_at += timedelta(days=1)

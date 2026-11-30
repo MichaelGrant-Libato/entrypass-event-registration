@@ -1,0 +1,84 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Administrator sign in | EntryPass</title>
+  <link rel="stylesheet" href="{% static 'events/admin-login.css' %}">
+</head>
+<body>
+  <a class="skip" href="#admin-login">Skip to sign in</a>
+  <header class="site-header">
+    <a class="brand" href="{% url 'events:list' %}" aria-label="EntryPass home">
+      <span class="brand-icon" aria-hidden="true">E</span>
+      <span>EntryPass</span>
+    </a>
+    <span class="header-label">Administrator access</span>
+  </header>
+  <main class="layout">
+    <section class="intro" aria-labelledby="admin-heading">
+      <p class="section-label">EntryPass administration</p>
+      <h1 id="admin-heading">Manage your events and team.</h1>
+      <p class="intro-lead">Sign in to review registrations, track attendance, and manage staff accounts.</p>
+      <div class="boundary-note">
+        <strong>Administrator accounts only</strong>
+        <p>Event staff should use the <a href="{% url 'checkin:login' %}">staff sign-in</a> instead.</p>
+      </div>
+    </section>
+    <section class="signin" id="admin-login" aria-labelledby="signin-title">
+      <div class="signin-heading">
+        <h2 id="signin-title">Administrator sign in</h2>
+        <p>Use your administrator username and password.</p>
+      </div>
+      {% if form.errors or form.non_field_errors %}
+        <div role="alert" class="error" id="login-error">The username or password was not accepted. Check your details and try again.</div>
+      {% endif %}
+      <form method="post" action="{{ app_path }}" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">Username</label>
+          {{ form.username }}
+          {% for error in form.username.errors %}<small role="alert" class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          <div class="password-wrap">
+            {{ form.password }}
+            <button type="button" class="toggle-visibility" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg class="eye-open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.2 12s3.5-6.2 9.8-6.2S21.8 12 21.8 12s-3.5 6.2-9.8 6.2S2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="2.6"/>
+              </svg>
+              <svg class="eye-closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M3 3 21 21"/><path d="M10.9 5.8c.36-.05.73-.07 1.1-.07 6.3 0 9.8 6.27 9.8 6.27a16 16 0 0 1-3.1 3.7"/><path d="M6.1 6.5A16 16 0 0 0 2.2 12s3.5 6.2 9.8 6.2c1.25 0 2.4-.24 3.47-.65"/><path d="M10.5 10.5a2.6 2.6 0 0 0 3 3"/>
+              </svg>
+            </button>
+          </div>
+          {% for error in form.password.errors %}<small role="alert" class="field-error">{{ error }}</small>{% endfor %}
+        </div>
+        <button class="submit" type="submit">Sign in to dashboard</button>
+      </form>
+      <p class="signin-footer">Access is limited to authorized EntryPass administrators.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><span>EntryPass</span><a href="{% url 'events:list' %}">Back to events</a></footer>
+  <script>
+    (() => {
+      const button = document.querySelector('.toggle-visibility');
+      const input = button?.closest('.password-wrap')?.querySelector('input');
+      if (!button || !input) return;
+      button.addEventListener('click', () => {
+        const visible = input.type === 'password';
+        input.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+        button.setAttribute('title', visible ? 'Hide password' : 'Show password');
+        button.setAttribute('aria-pressed', String(visible));
+        button.querySelector('.eye-open').hidden = visible;
+        button.querySelector('.eye-closed').hidden = !visible;
+      });
+    })();
+  </script>
+</body>
+</html>

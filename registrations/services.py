@@ -26,7 +26,7 @@ class RegistrationError(Exception):
         super().__init__(message)
 
 
-def register_attendee(*, event_id, full_name, email, mobile):
+def register_attendee(*, event_id, full_name, email, mobile, owner=None):
     """
     Validate and create an attendee registration.
 
@@ -97,6 +97,7 @@ def register_attendee(*, event_id, full_name, email, mobile):
                 full_name=full_name.strip(),
                 email=normalized_email,
                 mobile=mobile.strip(),
+                owner=owner,
             )
 
             registration.full_clean()

@@ -3,6 +3,7 @@
 
 {% block title %}Attendees | EntryPass{% endblock %}
 
+{% block page_styles %}{% load static %}<link rel="stylesheet" href="{% static 'events/level2-ops.css' %}">{% endblock %}
 {% block content %}
 <a href="{% url 'checkin:dashboard' %}" class="back-link">
     &larr; Back to staff workspace
@@ -45,6 +46,7 @@
     </section>
 </div>
 
+{% if messages %}{% for message in messages %}<div role="status" class="l2-notice">{{ message }}</div>{% endfor %}{% endif %}
 <section class="attendee-directory">
     <div class="attendee-directory-heading">
         <div>
@@ -53,9 +55,8 @@
                 Search by attendee name or ticket code.
             </p>
         </div>
-        <span class="muted">
-            {{ page_obj.paginator.count }} record(s)
-        </span>
+        <div><span class="muted">{{ page_obj.paginator.count }} record(s)</span>
+          <a class="l2-directory-export" href="{% url 'checkin:export_attendees' event.pk %}">Download CSV</a></div>
     </div>
 
     <form
@@ -103,6 +104,7 @@
                     <th scope="col">Registered</th>
                     <th scope="col">Status</th>
                     <th scope="col">Checked in</th>
+                    <th scope="col">Actions</th>
                 </tr>
             </thead>
 
@@ -146,10 +148,18 @@
                             <span class="muted">&mdash;</span>
                         {% endif %}
                     </td>
+                    <td><div class="l2-actions">
+                      {% if attendee.status == 'checked_in' %}
+                        <form method="post" action="{% url 'checkin:undo_ticket' event.pk attendee.pk %}" onsubmit="return confirm('Undo this check-in?');">{% csrf_token %}<button type="submit">Undo check-in</button></form>
+                      {% elif attendee.status == 'confirmed' or attendee.status == 'waitlisted' %}
+                        <form method="post" action="{% url 'registrations:cancel_staff' event.pk attendee.pk %}" onsubmit="return confirm('Cancel this attendee registration?');">{% csrf_token %}<button type="submit">Cancel</button></form>
+                      {% else %}<span class="l2-muted">—</span>{% endif %}
+                      {% with latest=attendee.checkin_undos.first %}{% if latest %}<small class="l2-muted">Undo: {{ latest.undone_at|date:'M j, g:i A' }} by {{ latest.undone_by.get_username }}</small>{% endif %}{% endwith %}
+                    </div></td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="7" class="attendee-table-empty">
+                    <td colspan="8" class="attendee-table-empty">
                         No attendees found.
                     </td>
                 </tr>

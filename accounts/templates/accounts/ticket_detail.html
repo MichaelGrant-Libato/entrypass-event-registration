@@ -1,7 +1,7 @@
 {% extends "events/base.html" %}
 {% load static %}
 {% block title %}{{ ticket.event.title }} | My Tickets{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/level2-ops.css' %}"><link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
 {% block content %}
 <div class="ac-dashboard ac-detail ep-ticket-detail-page">
   <a class="ac-back" href="{% url 'accounts:tickets' %}">← My tickets</a>
@@ -21,6 +21,12 @@
       {% endif %}
       <div class="ac-reference"><span>TICKET REFERENCE</span><code id="private-ticket-reference">{{ ticket.ticket_code }}</code><button class="ep-inline-copy" type="button" data-copy-target="private-ticket-reference">Copy code</button></div>
       {% if qr_code_data %}<div class="ac-qr"><img src="{{ qr_code_data }}" width="230" height="230" alt="Entry QR code for your ticket"></div>{% endif %}
+      {% if ticket.status == 'confirmed' or ticket.status == 'waitlisted' %}
+      <form method="post" class="l2-cancel-form" action="{% url 'registrations:cancel_mine' ticket.pk %}" onsubmit="return confirm('Cancel this registration? This cannot be undone.');">
+        {% csrf_token %}<button type="submit">Cancel registration</button>
+        <p>Your ticket will no longer be valid. A confirmed cancellation releases a seat.</p>
+      </form>
+      {% endif %}
       <div class="ep-ticket-paper-foot">ENTRY / PASS <span aria-hidden="true">✦</span> ONE TICKET / ONE ATTENDEE</div>
     </section>
     <aside class="ac-info ep-ticket-info">

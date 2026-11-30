@@ -98,3 +98,24 @@ class Registration(models.Model):
         if self.email:
             self.email = self.email.strip().lower()
         return super().save(*args, **kwargs)
+
+
+class CheckInUndo(models.Model):
+    # Immutable audit of a staff-initiated check-in reversal.
+    registration = models.ForeignKey(
+        "registrations.Registration", on_delete=models.CASCADE,
+        related_name="checkin_undos")
+    undone_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        related_name="checkin_undos_performed")
+    undone_at = models.DateTimeField(auto_now_add=True)
+    previous_checked_in_at = models.DateTimeField()
+    previous_checked_in_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="checkins_later_undone")
+
+    class Meta:
+        ordering = ["-undone_at"]
+
+    def __str__(self):
+        return f"Undo for registration #{self.registration_id} by {self.undone_by_id}"

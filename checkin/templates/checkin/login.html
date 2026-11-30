@@ -1,21 +1,36 @@
 {% extends "events/base.html" %}
-{% load static %}
-{% block title %}Staff Access | EntryPass{% endblock %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block title %}Staff sign in | EntryPass{% endblock %}
 {% block content %}
-<section class="ac-shell ep-auth-shell ep-staff-auth">
-  <div class="ep-auth-topline"><span class="ac-kicker">ENTRYPASS / OPERATIONS</span><span class="ep-step-index">STAFF ACCESS</span></div>
-  <h1>Ready for the doors to open<span class="ac-dot">.</span></h1>
-  <p class="ac-subtitle">Sign in with your staff-issued credentials to manage check-ins, waitlists and events.</p>
-  <form method="post" class="ac-panel ep-auth-panel" data-loading-form novalidate>
-    {% csrf_token %}
-    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-    {% if form.non_field_errors %}<div class="ep-form-alert" role="alert">We couldn't verify these staff credentials.</div>{% endif %}
-    <div class="ac-field"><label for="{{ form.username.id_for_label }}">Staff username</label>{{ form.username }}</div>
-    <div class="ac-field ep-password-field"><label for="{{ form.password.id_for_label }}">Password</label><div class="ep-input-wrap">{{ form.password }}<button class="ep-password-toggle" type="button" data-toggle-password aria-pressed="false" aria-label="Show password">Show</button></div></div>
-    <button class="ac-btn ep-auth-submit" type="submit">Open staff workspace ↗</button>
-  </form>
-  <p class="ac-footnote">Staff accounts are provided by an administrator. There is no public staff registration.</p>
-  <p class="ac-footnote"><a href="{% url 'events:list' %}">← Return to public events</a></p>
-</section>
+<div class="xp-page xp-staff-page">
+    <a class="xp-back" href="{% url 'events:list' %}">← Public events</a>
+    <div class="xp-staff-layout">
+        <div class="xp-staff-intro">
+            <span class="xp-staff-label">EntryPass staff</span>
+            <h1>Staff sign in</h1>
+            <p>Use the username and password provided by your administrator.</p>
+            <div class="xp-staff-work">
+                <h2>Staff workspace</h2>
+                <p>Manage events, check in attendees, and review waitlists after signing in.</p>
+                <p class="xp-muted">Staff accounts are not created through public registration.</p>
+            </div>
+        </div>
+        <form method="post" class="xp-form xp-auth-card xp-staff-form" data-loading-form novalidate>
+            {% csrf_token %}
+            {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+            <h2>Enter your credentials</h2>
+            {% if form.non_field_errors %}<div class="xp-alert" role="alert">We couldn't verify these staff credentials.</div>{% endif %}
+            <div class="xp-field">
+                <label for="{{ form.username.id_for_label }}">Username</label>
+                {{ form.username }}
+                {% for error in form.username.errors %}<p class="xp-field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <div class="xp-field">
+                <label for="{{ form.password.id_for_label }}">Password</label>
+                <div class="ep-input-wrap">{{ form.password }}<button class="ep-password-toggle" type="button" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button></div>
+                {% for error in form.password.errors %}<p class="xp-field-error" role="alert">{{ error }}</p>{% endfor %}
+            </div>
+            <button class="xp-primary-action" type="submit">Sign in to staff workspace</button>
+        </form>
+    </div>
+</div>
 {% endblock %}

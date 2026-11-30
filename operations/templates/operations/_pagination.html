@@ -1,0 +1,10 @@
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Page navigation">
+  <span>{{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</span>
+  <div class="page-buttons">
+    {% if page_obj.has_previous %}<a href="?{{ request.GET.urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>{% else %}<span aria-disabled="true">Previous</span>{% endif %}
+    <strong>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</strong>
+    {% if page_obj.has_next %}<a href="?{{ request.GET.urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>{% else %}<span aria-disabled="true">Next</span>{% endif %}
+  </div>
+</nav>
+{% endif %}

@@ -1,5 +1,6 @@
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
@@ -21,8 +22,11 @@ CAPACITY_STATUSES = [
 
 
 @never_cache
+@login_required(login_url="accounts:login")
 @require_http_methods(["GET", "POST"])
 def event_registration(request, event_id):
+    if request.user.is_staff or request.user.is_superuser or not request.user.is_active or not request.user.email:
+        raise PermissionDenied("An active attendee account is required.")
     event = get_object_or_404(
         Event,
         pk=event_id,
@@ -45,12 +49,19 @@ def event_registration(request, event_id):
         request.POST if request.method == "POST" else None
     )
 
-    if request.user.is_authenticated and not request.user.is_staff:
-        form.fields["email"].initial = request.user.email
-        form.fields["email"].widget.attrs["readonly"] = "readonly"
-        if request.method == "POST" and form.is_valid():
-            if form.cleaned_data["email"].lower() != request.user.email.strip().lower():
-                form.add_error("email", "Use your account email to save this ticket.")
+    # The account owns the registration; browser-supplied email is never trusted.
+    account_email = request.user.email.strip().lower()
+    form.fields["email"].initial = account_email
+    form.fields["email"].disabled = True
+    if request.method == "GET":
+        previous = Registration.objects.filter(owner=request.user).order_by("-registered_at").first()
+        if previous:
+            form.fields["full_name"].initial = previous.full_name
+            form.fields["mobile"].initial = previous.mobile
+    if request.method == "POST" and form.is_valid():
+        posted_email = request.POST.get("email")
+        if posted_email is not None and posted_email.strip().lower() != account_email:
+            form.add_error("email", "Use your account email to save this ticket.")
 
     if request.method == "POST" and form.is_valid():
         try:
@@ -59,6 +70,7 @@ def event_registration(request, event_id):
                 full_name=form.cleaned_data["full_name"],
                 email=form.cleaned_data["email"],
                 mobile=form.cleaned_data["mobile"],
+                owner=request.user,
             )
 
         except RegistrationError as error:
@@ -68,11 +80,6 @@ def event_registration(request, event_id):
             form.add_error(None, " ".join(error.messages))
 
         else:
-            if request.user.is_authenticated and not request.user.is_staff:
-                Registration.objects.filter(
-                    pk=registration.pk, owner__isnull=True,
-                    email__iexact=request.user.email,
-                ).update(owner=request.user)
             # Only this browser session can view this confirmation.
             request.session["new_registration_id"] = registration.pk
 

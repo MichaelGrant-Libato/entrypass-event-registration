@@ -1,0 +1,55 @@
+/* Featured events: rotating previews only. The event directory stays static. */
+.ep-featured-carousel .ep-featured-slide[hidden],
+.ep-featured-carousel .ep-featured-navigation[hidden] { display: none !important; }
+.ep-featured-carousel .ep-featured-slide { flex-shrink:0; }
+.xp-home .ep-featured-carousel .ep-printed-pass.is-active {
+    animation: ep-featured-enter 420ms cubic-bezier(.2,.75,.3,1) both;
+}
+@keyframes ep-featured-enter {
+    from { opacity: .5; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.ep-featured-navigation {
+    position: relative;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 7px 25px 10px;
+    color: #eff4f1;
+    font-size: 13px;
+}
+.ep-featured-pager { display:flex; align-items:center; gap:12px; }
+.ep-featured-pager button {
+    width: 34px;
+    height: 34px;
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+    background: transparent;
+    color: #fff;
+    border: 1px solid #6e7c7d;
+    border-radius: 4px;
+    font: 19px/1 inherit;
+    font-size: 19px;
+    transition: background-color 140ms ease;
+}
+.ep-featured-pager button:hover { background: #344b52; }
+.ep-featured-pager button:focus-visible,
+.ep-featured-view:focus-visible { outline: 3px solid #f6b08c; outline-offset: 3px; }
+.ep-featured-pager [data-featured-counter] { min-width:42px; text-align:center; font-variant-numeric: tabular-nums; }
+.ep-featured-view { color:#f8f8f0; font-size:12px; font-weight:650; text-decoration:underline!important; text-underline-offset:4px; white-space:nowrap; }
+.ep-featured-view:hover { color:#ffc3a4; }
+.ep-featured-view span { margin-left:5px; }
+/* Keep the preview functional on mobile as well. */
+@media (max-width: 570px) {
+    .xp-home .ep-hero-stage.ep-featured-carousel { display:flex; min-height:410px; }
+    .xp-home .ep-featured-carousel .ep-stage-viewport { min-height:345px; }
+    .ep-featured-navigation { padding-inline:18px; }
+    .ep-featured-carousel .ep-stage-bottomline { padding-inline:18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .xp-home .ep-featured-carousel .ep-printed-pass.is-active { animation:none!important; }
+    .ep-featured-pager button { transition:none; }
+}

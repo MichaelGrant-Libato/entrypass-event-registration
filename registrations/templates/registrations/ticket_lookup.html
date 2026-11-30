@@ -1,64 +1,30 @@
-
 {% extends "events/base.html" %}
-
-{% block title %}Find Your Ticket | EntryPass{% endblock %}
-
+{% block title %}Find ticket | EntryPass{% endblock %}
 {% block content %}
-<div class="lookup-wrapper">
-    <a class="back-link" href="{% url 'events:list' %}">
-        &larr; Back to events
-    </a>
-
-    <section>
-        <p class="eyebrow">TICKET LOOKUP</p>
-        <h1>Find your ticket</h1>
-        <p class="page-description">
-            Enter your ticket code and the email address
-            you used during registration.
-        </p>
-
-        <div class="form-card">
-            <div class="form-card-header">
-                <h2>Retrieve your registration</h2>
-                <p>Both details must match your registration.</p>
+<div class="xp-page xp-lookup-page">
+    <a class="xp-back" href="{% url 'events:list' %}">← Events</a>
+    <div class="xp-lookup-layout">
+        <div>
+            <h1>Find your ticket</h1>
+            <p class="xp-intro">Use the reference code from your registration confirmation and the same email address you registered with.</p>
+            <div class="xp-lookup-help">
+                <h2>Have an EntryPass account?</h2>
+                <p>You don't need a reference code to access a saved ticket.</p>
+                <a href="{% url 'accounts:tickets' %}">Go to My Tickets →</a>
             </div>
-
-            {% if form.non_field_errors %}
-            <div class="form-alert" role="alert">
-                {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <form method="post" novalidate>
-                {% csrf_token %}
-
-                {% for field in form %}
-                <div class="form-field">
-                    <label for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                    </label>
-
-                    {{ field }}
-
-                    {% for error in field.errors %}
-                    <p class="field-error" role="alert">
-                        {{ error }}
-                    </p>
-                    {% endfor %}
-                </div>
-                {% endfor %}
-
-                <button type="submit" class="button">
-                    Find ticket
-                </button>
-            </form>
         </div>
-    <div class="ep-site-faq" aria-label="Ticket questions">
-  <details><summary>Where is my ticket code?</summary><p>It's printed on the confirmation page after booking. If you have an attendee account, open My Tickets instead.</p></details>
-  <details><summary>Can't find a guest ticket?</summary><p>You can claim a guest ticket from My Tickets after signing in, using its original reference code and matching email.</p></details>
-</div>
-</section>
+        <form class="xp-form xp-auth-card xp-lookup-form" method="post" novalidate>
+            {% csrf_token %}
+            <h2>Ticket lookup</h2>
+            {% if form.non_field_errors %}<div class="xp-alert" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+            {% for field in form %}
+                <div class="xp-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+                    {% for error in field.errors %}<p class="xp-field-error" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="xp-primary-action">Find ticket</button>
+        </form>
+    </div>
+    <div class="xp-help-faq"><details><summary>Where is the ticket reference?</summary><p>It appears after registering. Keep it somewhere safe if you don't have an attendee account.</p></details><details><summary>What if I can't find my reference?</summary><p>If the ticket is saved to your account, sign in and go to My Tickets. Otherwise, contact the event organizer for verified assistance.</p></details></div>
 </div>
 {% endblock %}

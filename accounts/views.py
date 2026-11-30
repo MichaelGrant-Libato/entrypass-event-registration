@@ -5,6 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -29,18 +30,29 @@ def _attendee_only(user):
         raise PermissionDenied("This page is for attendee accounts only.")
 
 
+def _safe_signup_next(request):
+    candidate = (request.POST.get("next") or request.GET.get("next") or "").strip()
+    if (candidate.startswith("/") and not candidate.startswith("//")
+            and url_has_allowed_host_and_scheme(
+                candidate, allowed_hosts={request.get_host()},
+                require_https=request.is_secure())):
+        return candidate
+    return ""
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def sign_up(request):
+    next_url = _safe_signup_next(request)
     if request.user.is_authenticated:
-        return redirect("accounts:tickets") if not request.user.is_staff else redirect("checkin:dashboard")
+        return redirect("checkin:dashboard") if request.user.is_staff else redirect(next_url or "accounts:tickets")
     form = AttendeeSignUpForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
         _save_recent_guest_ticket(request, user)
-        return redirect("accounts:tickets")
-    return render(request, "accounts/signup.html", {"form": form})
+        return redirect(next_url or "accounts:tickets")
+    return render(request, "accounts/signup.html", {"form": form, "next": next_url})
 
 
 class AttendeeLoginView(LoginView):

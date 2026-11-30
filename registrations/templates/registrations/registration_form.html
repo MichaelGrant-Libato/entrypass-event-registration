@@ -1,120 +1,37 @@
-
 {% extends "events/base.html" %}
-
-{% block title %}Register | EntryPass{% endblock %}
-
+{% block title %}Register for {{ event.title }} | EntryPass{% endblock %}
 {% block content %}
-<a class="back-link"
-   href="{% url 'events:detail' event.pk %}">
-    &larr; Back to event
-</a>
-
-<div class="registration-layout">
-
-    <section>
-        <p class="eyebrow">EVENT REGISTRATION</p>
-        <h1>Reserve your spot</h1>
-        {% if not user.is_authenticated %}
-        <p class="helper-text">Want to keep your ticket available after you leave? <a href="{% url 'accounts:register' %}">Create an attendee account</a> or <a href="{% url 'accounts:login' %}">sign in</a> first.</p>
-        {% endif %}
-        <p class="page-description">
-            Complete the form below to register for
-            {{ event.title }}.
-        </p>
-
-        <div class="form-card">
-            <div class="form-card-header">
-                <h2>Attendee information</h2>
-                <p>
-                    Please enter your details accurately.
-                    All fields are required.
-                </p>
-            </div>
-
-            {% if form.non_field_errors %}
-            <div class="form-alert" role="alert">
-                {% for error in form.non_field_errors %}
-                    <p>{{ error }}</p>
-                {% endfor %}
-            </div>
-            {% endif %}
-
-            <form method="post" novalidate>
+<div class="xp-page xp-registration-page">
+    <a class="xp-back" href="{% url 'events:detail' event.pk %}">← Event details</a>
+    <div class="xp-registration-layout">
+        <div class="xp-registration-main">
+            <h1>Register for {{ event.title }}</h1>
+            <p class="xp-intro">Enter the attendee details below to reserve one place. Registration is free.</p>
+            <p class="xp-account-notice">Signed in as <strong>{{ user.email }}</strong>. Your ticket will be saved to <a href="{% url 'accounts:tickets' %}">My Tickets</a>.</p>
+            <form class="xp-form xp-auth-card" method="post" novalidate data-loading-form>
                 {% csrf_token %}
-
+                <h2>Attendee details</h2>
+                {% if form.non_field_errors %}<div class="xp-alert" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
                 {% for field in form %}
-                <div class="form-field">
-                    <label for="{{ field.id_for_label }}">
-                        {{ field.label }}
-                        <span class="required">*</span>
-                    </label>
-
-                    {{ field }}
-
-                    {% for error in field.errors %}
-                    <p class="field-error" role="alert">
-                        {{ error }}
-                    </p>
-                    {% endfor %}
-                </div>
+                    <div class="xp-field"><label for="{{ field.id_for_label }}">{{ field.label }} <span class="xp-required">*</span></label>{{ field }}
+                        {% if field.name == 'email' %}<p class="xp-small xp-account-email-help">This email is linked to your account and cannot be changed during registration.</p>{% endif %}
+                        {% for error in field.errors %}<p class="xp-field-error" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
                 {% endfor %}
-
-                <div class="form-actions">
-                    <button type="submit" class="button">
-                        Confirm registration
-                    </button>
-
-                    <p class="helper-text">
-                        Your registration will be confirmed
-                        once successfully submitted.
-                    </p>
-                </div>
+                <button class="xp-primary-action" type="submit">Confirm registration</button>
+                <p class="xp-small">You'll receive a confirmation page with your ticket and QR code.</p>
             </form>
         </div>
-    </section>
-
-    <aside>
-        <div class="summary-card">
-            <p class="eyebrow">YOUR EVENT</p>
-            <h2>{{ event.title }}</h2>
-
-            <div class="summary-item">
-                <span class="meta-label">DATE</span>
-                <strong>
-                    {{ event.starts_at|date:"F j, Y" }}
-                </strong>
-            </div>
-
-            <div class="summary-item">
-                <span class="meta-label">TIME</span>
-                <strong>
-                    {{ event.starts_at|time:"g:i A" }} –
-                    {{ event.ends_at|time:"g:i A" }}
-                </strong>
-                <span class="muted">Philippine Standard Time</span>
-            </div>
-
-            <div class="summary-item">
-                <span class="meta-label">VENUE</span>
-                <strong>{{ event.venue }}</strong>
-            </div>
-
-            <div class="summary-item">
-                <span class="meta-label">AVAILABILITY</span>
-                <strong>
-                    {{ spots_left }} of {{ event.capacity }}
-                    spots left
-                </strong>
-            </div>
-
-            <div class="summary-divider"></div>
-
-            <div class="summary-total">
-                <span>Registration fee</span>
-                <strong>Free</strong>
-            </div>
-        </div>
-    </aside>
-
+        <aside class="xp-event-summary" aria-labelledby="xp-summary-title">
+            <h2 id="xp-summary-title">Event summary</h2>
+            <strong class="xp-summary-title">{{ event.title }}</strong>
+            <dl class="xp-summary-facts">
+                <div><dt>Date</dt><dd>{{ event.starts_at|date:"F j, Y" }}</dd></div>
+                <div><dt>Time</dt><dd>{{ event.starts_at|time:"g:i A" }} – {{ event.ends_at|time:"g:i A" }} PHT</dd></div>
+                <div><dt>Venue</dt><dd>{{ event.venue }}</dd></div>
+                <div><dt>Places available</dt><dd>{{ spots_left }} of {{ event.capacity }}</dd></div>
+            </dl>
+        </aside>
+    </div>
 </div>
 {% endblock %}

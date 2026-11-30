@@ -21,7 +21,7 @@ def queue_position(registration):
     ).count()
 
 
-def join_waitlist(*, event_id, full_name, email, mobile):
+def join_waitlist(*, event_id, full_name, email, mobile, owner=None):
     """Join only when all confirmed seats are taken or a FIFO queue exists."""
     normalized_email = email.strip().lower()
     try:
@@ -52,7 +52,7 @@ def join_waitlist(*, event_id, full_name, email, mobile):
             registration = Registration(
                 event=event, full_name=full_name.strip(),
                 email=normalized_email, mobile=mobile.strip(),
-                status=Registration.Status.WAITLISTED,
+                status=Registration.Status.WAITLISTED, owner=owner,
             )
             registration.full_clean()
             registration.save()

@@ -1,0 +1,40 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}EntryPass Control{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'operations/control.css' %}">
+  <script src="{% static 'operations/control.js' %}" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#page-main">Skip to main content</a>
+<div class="app-shell">
+  <aside class="sidebar" id="control-sidebar" aria-label="Administrator navigation">
+    <a class="brand" href="{% url 'operations:overview' %}"><span class="brand-symbol" aria-hidden="true">E</span><span>EntryPass <small>Control</small></span></a>
+    <nav class="side-nav" aria-label="Main navigation">
+      <a href="{% url 'operations:overview' %}" {% if active_section == 'overview' %}aria-current="page"{% endif %}>Overview</a>
+      <a href="{% url 'operations:events' %}" {% if active_section == 'events' %}aria-current="page"{% endif %}>Events</a>
+      <a href="{% url 'operations:registrations' %}" {% if active_section == 'registrations' %}aria-current="page"{% endif %}>Registrations</a>
+      <a href="{% url 'operations:staff' %}" {% if active_section == 'staff' %}aria-current="page"{% endif %}>Staff</a>
+      <a href="{% url 'operations:attendees' %}" {% if active_section == 'attendees' %}aria-current="page"{% endif %}>Attendees</a>
+    </nav>
+    <div class="sidebar-lower"><span>Advanced tools</span><a href="{% url 'admin:index' %}">Django administration <span aria-hidden="true">↗</span></a><a href="{% url 'events:list' %}">Public site <span aria-hidden="true">↗</span></a></div>
+  </aside>
+  <div class="main-column">
+    <header class="topbar">
+      <button class="menu-button" type="button" data-sidebar-toggle aria-controls="control-sidebar" aria-expanded="false">☰ <span>Menu</span></button>
+      <div class="topbar-label">Administrator workspace</div>
+      <div class="topbar-actions"><span class="signed-in">{{ request.user.username }}</span><form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit" class="text-button">Sign out</button></form></div>
+    </header>
+    <main class="page-main" id="page-main">
+      {% if messages %}<div class="notices" aria-live="polite">{% for message in messages %}<div class="notice {% if message.tags %}{{ message.tags }}{% endif %}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">EntryPass administrator workspace <span>Only active superusers can access these pages.</span></footer>
+  </div>
+</div>
+</body>
+</html>

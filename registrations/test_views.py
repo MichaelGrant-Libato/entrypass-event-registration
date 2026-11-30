@@ -1,6 +1,7 @@
 
 from datetime import timedelta
 
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -29,6 +30,11 @@ class AttendeeRegistrationViewTests(TestCase):
             args=[self.event.pk],
         )
 
+        self.user = get_user_model().objects.create_user(
+            username='ana@example.com', email='ana@example.com', password='StrongTestPassword55!'
+        )
+        self.client.force_login(self.user)
+
         self.valid_data = {
             "full_name": "Ana Cruz",
             "email": "ana@example.com",
@@ -43,7 +49,7 @@ class AttendeeRegistrationViewTests(TestCase):
             response,
             "registrations/registration_form.html",
         )
-        self.assertContains(response, "Reserve your spot")
+        self.assertContains(response, f"Register for {self.event.title}")
 
     def test_successful_registration(self):
         response = self.client.post(
@@ -75,14 +81,12 @@ class AttendeeRegistrationViewTests(TestCase):
     def test_invalid_information(self):
         data = {
             **self.valid_data,
-            "email": "invalid-email",
             "mobile": "12345",
         }
 
         response = self.client.post(self.url, data=data)
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn("email", response.context["form"].errors)
         self.assertIn("mobile", response.context["form"].errors)
         self.assertEqual(Registration.objects.count(), 0)
 
@@ -116,6 +120,10 @@ class AttendeeRegistrationViewTests(TestCase):
             reverse("events:detail", args=[self.event.pk]),
         )
 
+        second_user = get_user_model().objects.create_user(
+            username='ben@example.com', email='ben@example.com', password='StrongTestPassword55!'
+        )
+        self.client.force_login(second_user)
         post_response = self.client.post(
             self.url,
             data={
