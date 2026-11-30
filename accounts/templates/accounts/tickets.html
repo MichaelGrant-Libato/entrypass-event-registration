@@ -1,0 +1,37 @@
+{% extends "events/base.html" %}
+{% load static %}
+{% block title %}My Tickets | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block content %}
+<div class="ac-dashboard ep-tickets-page">
+  <header class="ac-head ep-tickets-head">
+    <div><div class="ac-kicker">ENTRYPASS / YOUR COLLECTION</div><h1>My tickets<span class="ac-dot">.</span></h1><p class="ac-subtitle">Your next plans, always easy to find.</p></div>
+    <div class="ep-page-actions"><a class="ac-outline ep-accent-outline" href="{% url 'accounts:claim' %}">+ Claim guest ticket</a><form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit" class="ac-outline">Sign out</button></form></div>
+  </header>
+  <div class="ep-tickets-summary" aria-label="Your ticket summary">
+    <div><small>ALL TICKETS</small><strong>{{ total_count }}</strong></div>
+    <div><small>CONFIRMED / USED</small><strong>{{ confirmed_count }}</strong></div>
+    <div><small>ON THE WAITLIST</small><strong>{{ waiting_count }}</strong></div>
+  </div>
+  <div class="ac-directory">
+  {% for ticket in tickets %}
+    <article class="ac-ticket-row ep-ticket-row">
+      <div class="ac-date"><span>{{ ticket.event.starts_at|date:"M"|upper }}</span><strong>{{ ticket.event.starts_at|date:"d" }}</strong></div>
+      <div class="ac-ticket-info">
+        <span class="ac-status ac-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+        <h2>{{ ticket.event.title }}</h2>
+        <p>{{ ticket.event.venue }} · {{ ticket.event.starts_at|date:"M d, Y" }} · {{ ticket.event.starts_at|time:"g:i A" }}</p>
+        <small>Ticket code: <code id="ticket-code-{{ ticket.pk }}">{{ ticket.ticket_code }}</code></small>
+      </div>
+      <div class="ep-ticket-row-actions"><a class="ac-outline" href="{% url 'accounts:ticket' ticket.pk %}">Open ticket ↗</a><button class="ep-inline-copy" type="button" data-copy-target="ticket-code-{{ ticket.pk }}">Copy code</button></div>
+    </article>
+  {% empty %}
+    <section class="ac-empty ep-ticket-empty">
+      <p class="ac-kicker">YOUR FIRST TICKET AWAITS</p><h2>Nothing here just yet.</h2>
+      <p>Once you register while signed in, your tickets will appear here. Already booked as a guest? You can add that ticket using its reference code.</p>
+      <div class="ep-empty-actions"><a class="ac-btn" href="{% url 'events:list' %}">Explore events ↗</a><a class="ac-outline" href="{% url 'accounts:claim' %}">Claim a guest ticket</a></div>
+    </section>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

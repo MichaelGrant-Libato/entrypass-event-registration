@@ -1,0 +1,26 @@
+{% extends "events/base.html" %}
+{% load static %}
+{% block title %}Claim Guest Ticket | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block content %}
+<section class="ac-shell ep-auth-shell">
+  <a class="ac-back" href="{% url 'accounts:tickets' %}">← Back to My Tickets</a>
+  <div class="ac-kicker">ENTRYPASS / TICKET RECOVERY</div>
+  <h1>Bring your ticket home<span class="ac-dot">.</span></h1>
+  <p class="ac-subtitle">Booked before making an account? Enter the ticket reference printed on your confirmation. We match it to your signed-in account email.</p>
+  <form class="ac-panel ep-auth-panel" method="post" novalidate data-loading-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="ep-form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="ac-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+      {% for error in field.errors %}<small class="ac-error" role="alert">{{ error }}</small>{% endfor %}</div>
+    {% endfor %}
+    <p class="ep-claim-hint">Signed in as <strong>{{ user.email }}</strong>. Only unclaimed guest tickets booked with this email can be added.</p>
+    <button class="ac-btn ep-auth-submit" type="submit">Add ticket to my account ↗</button>
+  </form>
+  <div class="ep-faq" aria-label="Claim ticket help">
+    <details><summary>Where do I find the reference code?</summary><p>It starts with EP- and is shown on your original registration confirmation.</p></details>
+    <details><summary>What if I lost the code?</summary><p>Contact the event organizer for a verified recovery. Your email address alone is not enough to claim a ticket.</p></details>
+  </div>
+</section>
+{% endblock %}

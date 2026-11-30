@@ -1,0 +1,29 @@
+{% extends "events/base.html" %}
+{% load static %}
+{% block title %}Create Attendee Account | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block content %}
+<section class="ac-shell ep-auth-shell">
+  <div class="ep-auth-topline"><span class="ac-kicker">ENTRYPASS / ATTENDEE PORTAL</span><span class="ep-step-index">00 — JOIN</span></div>
+  <h1>More experiences. One account<span class="ac-dot">.</span></h1>
+  <p class="ac-subtitle">Create an attendee account to make tickets easy to find, even after you leave the registration page.</p>
+  <form class="ac-panel ep-auth-panel" method="post" novalidate data-loading-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="ep-form-alert" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      <div class="ac-field ep-password-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="ep-input-wrap">
+          {{ field }}
+          {% if field.field.widget.input_type == 'password' %}<button type="button" class="ep-password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button>{% endif %}
+        </div>
+        {% if field.help_text %}<small class="ep-help">{{ field.help_text }}</small>{% endif %}
+        {% for error in field.errors %}<small class="ac-error" role="alert">{{ error }}</small>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="ac-btn ep-auth-submit" type="submit">Create attendee account <span aria-hidden="true">↗</span></button>
+  </form>
+  <p class="ac-footnote">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+  <p class="ac-footnote">Staff access is issued separately by an EntryPass administrator.</p>
+</section>
+{% endblock %}

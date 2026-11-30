@@ -1,0 +1,28 @@
+{% extends "events/base.html" %}
+{% load static %}
+{% block title %}Sign In | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block content %}
+<section class="ac-shell ep-auth-shell">
+  <div class="ep-auth-topline"><span class="ac-kicker">YOUR ENTRY / MADE SIMPLE</span><span class="ep-step-index">01 — SIGN IN</span></div>
+  <h1>Your next event starts here<span class="ac-dot">.</span></h1>
+  <p class="ac-subtitle">Sign in to keep your tickets, QR passes and waitlist updates together — ready whenever you need them.</p>
+  <form class="ac-panel ep-auth-panel" method="post" novalidate data-loading-form>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="ep-form-alert" role="alert">Email or password not recognized. Please try again.</div>{% endif %}
+    {% for field in form %}
+      <div class="ac-field ep-password-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="ep-input-wrap">
+          {{ field }}
+          {% if field.field.widget.input_type == 'password' %}<button type="button" class="ep-password-toggle" data-toggle-password aria-label="Show password" aria-pressed="false">Show</button>{% endif %}
+        </div>
+        {% for error in field.errors %}<small class="ac-error" role="alert">{{ error }}</small>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="ac-btn ep-auth-submit" type="submit">Sign in to My Tickets <span aria-hidden="true">↗</span></button>
+  </form>
+  <p class="ac-footnote">New to EntryPass? <a href="{% url 'accounts:register' %}">Create your attendee account</a></p>
+  <p class="ac-footnote">Booked as a guest? <a href="{% url 'registrations:lookup' %}">Find your ticket</a></p>
+</section>
+{% endblock %}
