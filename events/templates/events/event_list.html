@@ -1,80 +1,160 @@
-
 {% extends "events/base.html" %}
+{% load static %}
 
-{% block title %}Events | EntryPass{% endblock %}
+{% block title %}Discover Events | EntryPass{% endblock %}
+{% block page_styles %}
+<link rel="stylesheet" href="{% static 'events/editorial-home.css' %}">
+{% endblock %}
 
 {% block content %}
-<section class="page-intro">
-    <p class="eyebrow">DISCOVER EVENTS</p>
-    <h1>Upcoming events</h1>
-    <p class="page-description">
-        Explore upcoming events, find the details you need,
-        and check seat availability before registering.
-    </p>
-</section>
-
-<section aria-label="Upcoming events">
-    <div class="section-heading">
-        <h2>Available events</h2>
-        <span class="section-count">
-            {{ events|length }} event{{ events|length|pluralize }}
-        </span>
-    </div>
-
-    <div class="event-grid">
-        {% for event in events %}
-        <article class="event-card">
-            <div class="event-card-top">
-                <span class="event-date">
-                    {{ event.starts_at|date:"M j, Y" }}
-                </span>
-
-                {% if event.registration_open %}
-                    <span class="status status-open">Open</span>
-                {% else %}
-                    <span class="status status-full">Full</span>
-                {% endif %}
+<div class="ep-home">
+    <section class="ep-hero" aria-labelledby="ep-hero-title">
+        <div class="ep-hero-copy">
+            <div class="ep-hero-index">
+                <span class="ep-index-mark" aria-hidden="true"></span>
+                <span>ENTRYPASS / EVENT REGISTRATION</span>
             </div>
 
-            <h3>{{ event.title }}</h3>
+            <h1 id="ep-hero-title">
+                Find your event.<br>
+                <span>Make it yours.</span>
+            </h1>
 
-            <p class="event-description">
-                {{ event.description|truncatewords:24 }}
+            <p class="ep-hero-description">
+                A simpler way from discovery to the door.
+                See what's coming up, reserve your seat, and
+                keep your ticket in one place.
             </p>
 
-            <div class="event-information">
-                <p>
-                    <span class="meta-label">TIME</span>
-                    {{ event.starts_at|time:"g:i A" }} –
-                    {{ event.ends_at|time:"g:i A" }}
-                </p>
-                <p>
-                    <span class="meta-label">VENUE</span>
-                    {{ event.venue }}
-                </p>
-            </div>
+            <a class="ep-hero-button" href="#upcoming-events">
+                <span>Explore upcoming events</span>
+                <span class="ep-arrow" aria-hidden="true">↗</span>
+            </a>
 
-            <div class="event-card-footer">
-                <span class="availability">
-                    {{ event.spots_left }} of {{ event.capacity }}
-                    spots left
-                </span>
-
-                <a href="{% url 'events:detail' event.pk %}"
-                   class="text-link">
-                    View details &rarr;
-                </a>
+            <div class="ep-hero-steps" aria-label="How EntryPass works">
+                <span><b>01</b> Explore</span>
+                <span><b>02</b> Register</span>
+                <span><b>03</b> Check in</span>
             </div>
-        </article>
-        {% empty %}
-        <div class="empty-state">
-            <h3>No upcoming events</h3>
-            <p>
-                There are no published upcoming events
-                available at the moment.
-            </p>
         </div>
-        {% endfor %}
-    </div>
-</section>
+
+        <div class="ep-hero-stage" aria-hidden="true">
+            <div class="ep-stage-topline">
+                <span>ADMISSION SYSTEM</span>
+                <span>EP — 001</span>
+            </div>
+            <div class="ep-stage-viewport">
+                <div class="ep-printer-slot"></div>
+                <div class="ep-stage-guide ep-stage-guide-left"></div>
+                <div class="ep-stage-guide ep-stage-guide-right"></div>
+
+                <div class="ep-printed-pass">
+                    <div class="ep-pass-header">
+                        <span>ENTRY / PASS</span>
+                        <span>ADMIT ONE</span>
+                    </div>
+
+                    <div class="ep-pass-content">
+                        <p class="ep-pass-caption">EVENT PREVIEW / 2026</p>
+                        {% if events %}
+                            {% with featured=events.0 %}
+                            <strong class="ep-pass-name">{{ featured.title }}</strong>
+                            <div class="ep-pass-facts">
+                                <div>
+                                    <small>DATE</small>
+                                    <span>{{ featured.starts_at|date:"d M Y" }}</span>
+                                </div>
+                                <div>
+                                    <small>TIME</small>
+                                    <span>{{ featured.starts_at|time:"g:i A" }}</span>
+                                </div>
+                            </div>
+                            <p class="ep-pass-venue">{{ featured.venue }}</p>
+                            {% endwith %}
+                        {% else %}
+                            <strong class="ep-pass-name">Something good is coming.</strong>
+                            <div class="ep-pass-facts">
+                                <div><small>STATUS</small><span>COMING SOON</span></div>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="ep-pass-perforation"></div>
+                    <div class="ep-pass-footer">
+                        <div class="ep-pass-bars"></div>
+                        <span>PREVIEW ONLY<br>NOT VALID FOR ENTRY</span>
+                    </div>
+                </div>
+                <div class="ep-inspection-line"></div>
+            </div>
+            <div class="ep-stage-bottomline">
+                <span>BUILT FOR THE MOMENT YOU ARRIVE</span>
+                <span class="ep-stage-square" aria-hidden="true"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ep-upcoming" id="upcoming-events" aria-labelledby="ep-upcoming-title">
+        <div class="ep-section-header">
+            <div>
+                <p class="ep-section-kicker">THE CALENDAR / 001</p>
+                <h2 id="ep-upcoming-title">Upcoming events<span class="ep-event-count">{{ events|length|stringformat:"02d" }}</span></h2>
+            </div>
+            <p class="ep-section-note">Find your spot.<br>We'll take care of the details.</p>
+        </div>
+
+        <div class="ep-event-list">
+            {% for event in events %}
+            <article class="ep-event-row">
+                <div class="ep-event-date" aria-label="{{ event.starts_at|date:'F j, Y' }}">
+                    <span class="ep-event-date-month">{{ event.starts_at|date:"M" }}</span>
+                    <strong>{{ event.starts_at|date:"d" }}</strong>
+                    <span class="ep-event-date-day">{{ event.starts_at|date:"D" }}</span>
+                </div>
+
+                <div class="ep-event-details">
+                    <div class="ep-event-topline">
+                        <span class="ep-event-serial">EVENT / {{ forloop.counter|stringformat:"02d" }}</span>
+                        {% if event.registration_open %}
+                        <span class="ep-event-badge ep-event-badge-open">Registration open</span>
+                        {% else %}
+                        <span class="ep-event-badge ep-event-badge-full">Fully booked</span>
+                        {% endif %}
+                    </div>
+                    <h3><a href="{% url 'events:detail' event.pk %}">{{ event.title }}</a></h3>
+                    <p class="ep-event-summary">{{ event.description|truncatewords:20 }}</p>
+                    <div class="ep-event-meta">
+                        <span>{{ event.starts_at|time:"g:i A" }} – {{ event.ends_at|time:"g:i A" }} PHT</span>
+                        <span class="ep-meta-divider" aria-hidden="true"></span>
+                        <span>{{ event.venue }}</span>
+                    </div>
+                </div>
+
+                <div class="ep-event-side">
+                    <div class="ep-capacity-text">
+                        <span>SEATS RESERVED</span>
+                        <strong>{{ event.registered_count }} / {{ event.capacity }}</strong>
+                    </div>
+                    <progress
+                        class="ep-capacity-meter{% if not event.registration_open %} is-full{% endif %}"
+                        max="{{ event.capacity }}"
+                        value="{{ event.registered_count }}"
+                        aria-label="Seats reserved for {{ event.title }}"
+                    >{{ event.registered_count }} of {{ event.capacity }}</progress>
+                    <span class="ep-seats-left">{{ event.spots_left }} seat{{ event.spots_left|pluralize }} remaining</span>
+                    <a class="ep-event-cta" href="{% url 'events:detail' event.pk %}">
+                        <span>View event</span><span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+            </article>
+            {% empty %}
+            <div class="ep-event-empty">
+                <p class="ep-empty-index">NOTHING ON THE CALENDAR / YET</p>
+                <h3>More events are on the way.</h3>
+                <p>There are no upcoming published events at the moment. Check back soon.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
 {% endblock %}
