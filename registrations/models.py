@@ -39,6 +39,13 @@ class Registration(models.Model):
         ],
     )
 
+    # A ticket belongs to an attendee account only when explicitly saved.
+    # Nullable to preserve existing guest registrations and demo seed data.
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="owned_event_tickets",
+    )
+
     ticket_code = models.CharField(
         max_length=40,
         unique=True,

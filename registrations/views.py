@@ -45,6 +45,13 @@ def event_registration(request, event_id):
         request.POST if request.method == "POST" else None
     )
 
+    if request.user.is_authenticated and not request.user.is_staff:
+        form.fields["email"].initial = request.user.email
+        form.fields["email"].widget.attrs["readonly"] = "readonly"
+        if request.method == "POST" and form.is_valid():
+            if form.cleaned_data["email"].lower() != request.user.email.strip().lower():
+                form.add_error("email", "Use your account email to save this ticket.")
+
     if request.method == "POST" and form.is_valid():
         try:
             registration = register_attendee(
@@ -61,6 +68,11 @@ def event_registration(request, event_id):
             form.add_error(None, " ".join(error.messages))
 
         else:
+            if request.user.is_authenticated and not request.user.is_staff:
+                Registration.objects.filter(
+                    pk=registration.pk, owner__isnull=True,
+                    email__iexact=request.user.email,
+                ).update(owner=request.user)
             # Only this browser session can view this confirmation.
             request.session["new_registration_id"] = registration.pk
 
@@ -100,6 +112,23 @@ def registration_confirmation(request):
     can_present_ticket = registration.status in (
         Registration.Status.CONFIRMED, Registration.Status.CHECKED_IN,
     )
+    # Ticket ownership wins over any old or shared browser session.
+    if registration.owner_id is not None and (
+        not request.user.is_authenticated
+        or registration.owner_id != request.user.pk
+    ):
+        request.session.pop("new_registration_id", None)
+        return redirect("accounts:login" if not request.user.is_authenticated else "events:list")
+
+    # Do not expose another account's ticket via an old browser session.
+    if request.user.is_authenticated and not request.user.is_staff:
+        if registration.owner_id is None and registration.email.lower() == request.user.email.lower():
+            Registration.objects.filter(pk=registration.pk, owner__isnull=True).update(owner=request.user)
+            registration.owner_id = request.user.id
+        elif registration.owner_id != request.user.id:
+            request.session.pop("new_registration_id", None)
+            return redirect("accounts:tickets")
+
     return render(
         request,
         "registrations/confirmation.html",
@@ -133,19 +162,16 @@ def ticket_lookup(request):
                 email__iexact=email,
             ).first()
 
-            if registration is None:
-                form.add_error(
-                    None,
-                    "Ticket not found",
-                )
+            if registration is None or (
+                registration.owner_id is not None
+                and registration.owner_id != getattr(request.user, "pk", None)
+            ):
+                form.add_error(None, "Ticket not found")
+            elif registration.owner_id is not None:
+                return redirect("accounts:ticket", pk=registration.pk)
             else:
-                request.session[
-                    "new_registration_id"
-                ] = registration.pk
-
-                return redirect(
-                    "registrations:confirmation"
-                )
+                request.session["new_registration_id"] = registration.pk
+                return redirect("registrations:confirmation")
 
     return render(
         request,

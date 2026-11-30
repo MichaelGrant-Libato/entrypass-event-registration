@@ -15,10 +15,17 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+
+# Only superusers may enter Django admin, even if a staff account is authenticated.
+def _admin_access(request):
+    return request.user.is_authenticated and request.user.is_active and request.user.is_superuser
+
+admin.site.has_permission = _admin_access
 from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("account/", include("accounts.urls")),
     path("staff/", include("checkin.urls")),
     path("registrations/", include("registrations.urls")),
     path("", include("events.urls")),

@@ -27,6 +27,13 @@ def event_waitlist(request, event_id):
         return redirect('registrations:register', event_id=event.pk)
 
     form = AttendeeRegistrationForm(request.POST or None)
+    if request.user.is_authenticated and not request.user.is_staff:
+        form.fields["email"].initial = request.user.email
+        form.fields["email"].widget.attrs["readonly"] = "readonly"
+        if request.method == 'POST' and form.is_valid():
+            if form.cleaned_data["email"].lower() != request.user.email.strip().lower():
+                form.add_error("email", "Use your account email to save this waitlist entry.")
+
     if request.method == 'POST' and form.is_valid():
         try:
             registration = join_waitlist(
@@ -40,6 +47,11 @@ def event_waitlist(request, event_id):
         except ValidationError as error:
             form.add_error(None, ' '.join(error.messages))
         else:
+            if request.user.is_authenticated and not request.user.is_staff:
+                Registration.objects.filter(
+                    pk=registration.pk, owner__isnull=True,
+                    email__iexact=request.user.email,
+                ).update(owner=request.user)
             request.session['new_registration_id'] = registration.pk
             return redirect('registrations:confirmation')
 

@@ -1,57 +1,21 @@
-
 {% extends "events/base.html" %}
-
-{% block title %}Staff Login | EntryPass{% endblock %}
-
+{% load static %}
+{% block title %}Staff Access | EntryPass{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
 {% block content %}
-<div class="staff-login-wrapper">
-    <section class="form-card">
-        <p class="eyebrow">STAFF ACCESS</p>
-
-        <h1>Staff sign in</h1>
-
-        <p class="page-description">
-            Sign in to manage event attendance
-            and verify attendee tickets.
-        </p>
-
-        {% if form.non_field_errors %}
-        <div class="form-alert" role="alert">
-            {% for error in form.non_field_errors %}
-                <p>{{ error }}</p>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        <form method="post">
-            {% csrf_token %}
-
-            {% if next %}
-                <input type="hidden"
-                       name="next"
-                       value="{{ next }}">
-            {% endif %}
-
-            <div class="form-field">
-                <label for="{{ form.username.id_for_label }}">
-                    Username
-                </label>
-
-                {{ form.username }}
-            </div>
-
-            <div class="form-field">
-                <label for="{{ form.password.id_for_label }}">
-                    Password
-                </label>
-
-                {{ form.password }}
-            </div>
-
-            <button type="submit" class="button">
-                Sign in
-            </button>
-        </form>
-    </section>
-</div>
+<section class="ac-shell ep-auth-shell ep-staff-auth">
+  <div class="ep-auth-topline"><span class="ac-kicker">ENTRYPASS / OPERATIONS</span><span class="ep-step-index">STAFF ACCESS</span></div>
+  <h1>Ready for the doors to open<span class="ac-dot">.</span></h1>
+  <p class="ac-subtitle">Sign in with your staff-issued credentials to manage check-ins, waitlists and events.</p>
+  <form method="post" class="ac-panel ep-auth-panel" data-loading-form novalidate>
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    {% if form.non_field_errors %}<div class="ep-form-alert" role="alert">We couldn't verify these staff credentials.</div>{% endif %}
+    <div class="ac-field"><label for="{{ form.username.id_for_label }}">Staff username</label>{{ form.username }}</div>
+    <div class="ac-field ep-password-field"><label for="{{ form.password.id_for_label }}">Password</label><div class="ep-input-wrap">{{ form.password }}<button class="ep-password-toggle" type="button" data-toggle-password aria-pressed="false" aria-label="Show password">Show</button></div></div>
+    <button class="ac-btn ep-auth-submit" type="submit">Open staff workspace ↗</button>
+  </form>
+  <p class="ac-footnote">Staff accounts are provided by an administrator. There is no public staff registration.</p>
+  <p class="ac-footnote"><a href="{% url 'events:list' %}">← Return to public events</a></p>
+</section>
 {% endblock %}

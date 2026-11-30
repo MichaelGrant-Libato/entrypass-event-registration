@@ -1,0 +1,35 @@
+{% extends "events/base.html" %}
+{% load static %}
+{% block title %}{{ ticket.event.title }} | My Tickets{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'accounts/accounts.css' %}"><link rel="stylesheet" href="{% static 'accounts/portal-extra.css' %}">{% endblock %}
+{% block content %}
+<div class="ac-dashboard ac-detail ep-ticket-detail-page">
+  <a class="ac-back" href="{% url 'accounts:tickets' %}">← My tickets</a>
+  <div class="ac-kicker">ENTRYPASS / PRIVATE ADMISSION PASS</div>
+  <div class="ep-ticket-heading"><h1>{{ ticket.event.title }}<span class="ac-dot">.</span></h1><div class="ep-print-actions"><button class="ac-outline" type="button" data-print-ticket>Print ticket</button></div></div>
+  <div class="ac-ticket-detail">
+    <section class="ac-paper ep-ticket-paper">
+      <span class="ac-status ac-{{ ticket.status }}">{{ ticket.get_status_display }}</span>
+      {% if ticket.status == 'waitlisted' %}
+        <h2>You're on the waiting list.</h2><p>Current queue position: <strong>#{{ queue_position }}</strong></p><p>This reference is not an admission ticket. An entry QR will appear if the organizer promotes your registration.</p>
+      {% elif ticket.status == 'cancelled' %}
+        <h2>Registration cancelled.</h2><p>This reference cannot be used to enter the event.</p>
+      {% elif ticket.status == 'checked_in' %}
+        <h2>You're checked in.</h2><p>Your ticket has already been used.</p>
+      {% else %}
+        <h2>You're confirmed.</h2><p>Keep this pass with you. Present its QR code to staff on event day.</p>
+      {% endif %}
+      <div class="ac-reference"><span>TICKET REFERENCE</span><code id="private-ticket-reference">{{ ticket.ticket_code }}</code><button class="ep-inline-copy" type="button" data-copy-target="private-ticket-reference">Copy code</button></div>
+      {% if qr_code_data %}<div class="ac-qr"><img src="{{ qr_code_data }}" width="230" height="230" alt="Entry QR code for your ticket"></div>{% endif %}
+      <div class="ep-ticket-paper-foot">ENTRY / PASS <span aria-hidden="true">✦</span> ONE TICKET / ONE ATTENDEE</div>
+    </section>
+    <aside class="ac-info ep-ticket-info">
+      <div><span>ATTENDEE</span><strong>{{ ticket.full_name }}</strong></div>
+      <div><span>DATE</span><strong>{{ ticket.event.starts_at|date:"F j, Y" }}</strong></div>
+      <div><span>TIME</span><strong>{{ ticket.event.starts_at|time:"g:i A" }} – {{ ticket.event.ends_at|time:"g:i A" }} PHT</strong></div>
+      <div><span>VENUE</span><strong>{{ ticket.event.venue }}</strong></div>
+      <p class="ep-info-footnote">This is your private ticket. Do not share the QR code or reference publicly.</p>
+    </aside>
+  </div>
+</div>
+{% endblock %}
