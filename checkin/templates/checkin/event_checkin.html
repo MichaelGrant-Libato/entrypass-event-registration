@@ -3,7 +3,7 @@
 
 {% block title %}Event Check-in | EntryPass{% endblock %}
 {% load static %}
-{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}"><link rel="stylesheet" href="{% static 'events/level2-ops.css' %}">{% endblock %}
+{% block page_styles %}<link rel="stylesheet" href="{% static 'events/waitlist.css' %}"><link rel="stylesheet" href="{% static 'events/level2-ops.css' %}"><link rel="stylesheet" href="{% static 'events/level3-scanner.css' %}">{% endblock %}
 
 {% block content %}
 <a href="{% url 'checkin:dashboard' %}" class="back-link">
@@ -88,7 +88,36 @@
         </div>
         {% endif %}
 
-        <form method="post" novalidate>
+
+        <section class="l3-scanner" data-l3-scanner
+                 data-event-id="{{ event.pk }}"
+                 data-checkin-enabled="{{ can_check_in|yesno:'true,false' }}"
+                 data-has-result="{{ result|yesno:'true,false' }}"
+                 aria-labelledby="l3-scanner-heading">
+            <div class="l3-scanner-head">
+                <h3 id="l3-scanner-heading">Scan a QR ticket</h3>
+                <p>Use your phone or laptop camera. Tickets are verified against the selected event.</p>
+            </div>
+            <div class="l3-scanner-view" data-l3-camera-view>
+                <div id="entrypass-camera" aria-label="Camera QR scanner"></div>
+            </div>
+            <div class="l3-scanner-controls">
+                <button class="l3-scanner-start" data-l3-start type="button" {% if not can_check_in %}disabled{% endif %}>
+                    Start camera
+                </button>
+                <button class="l3-scanner-stop" data-l3-stop type="button" hidden>Stop camera</button>
+                <button class="l3-scanner-flip" data-l3-flip-preview type="button" aria-pressed="true" hidden>
+                    Use original camera view
+                </button>
+            </div>
+            <p class="l3-scanner-status" data-l3-status role="status" aria-live="polite">
+                Camera is off. Select Start camera to scan an EntryPass QR code.
+            </p>
+            <p class="l3-scanner-tip">Camera access requires HTTPS or localhost. If scanning is unavailable, use the ticket code below.</p>
+        </section>
+        <div class="l3-manual-divider">Enter a ticket code manually</div>
+
+        <form method="post" id="entrypass-checkin-form" novalidate>
             {% csrf_token %}
 
             {% for field in form %}
@@ -155,4 +184,5 @@
     </aside>
 </div>
 <script src="{% static 'events/level2-counter.js' %}" defer></script>
+<script src="{% static 'events/level3-scanner.js' %}" defer></script>
 {% endblock %}
