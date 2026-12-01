@@ -119,3 +119,12 @@ class CheckInUndo(models.Model):
 
     def __str__(self):
         return f"Undo for registration #{self.registration_id} by {self.undone_by_id}"
+
+class RequestRateLimit(models.Model):
+    """Rolling-window attempt counter (HMAC key, never plaintext IP or email)."""
+    key = models.CharField(max_length=64, unique=True)
+    window_started_at = models.DateTimeField()
+    hits = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Rate limit bucket #{self.pk}"

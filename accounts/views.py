@@ -11,6 +11,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from registrations.models import Registration
 from registrations.qr import generate_ticket_qr
+from registrations.security_limits import consume_request
 from .forms import AttendeeLoginForm, AttendeeSignUpForm, TicketClaimForm
 
 
@@ -87,6 +88,18 @@ def my_tickets(request):
 def claim_ticket(request):
     _attendee_only(request.user)
     form = TicketClaimForm(request.POST or None)
+    if request.method == "POST":
+        limited, retry_after = consume_request(
+            scope="ticket-claim", principal=f"account:{request.user.pk}",
+            limit=12, window_seconds=300,
+        )
+        if limited:
+            form.add_error(None, "Too many ticket claims. Please try again in a few minutes.")
+            response = render(
+                request, "accounts/claim.html", {"form": form}, status=429,
+            )
+            response["Retry-After"] = str(retry_after)
+            return response
     if request.method == "POST" and form.is_valid():
         code = form.cleaned_data["ticket_code"]
         # No email-only claims: possession of the random ticket code and

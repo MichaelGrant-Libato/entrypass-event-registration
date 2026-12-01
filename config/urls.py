@@ -26,9 +26,11 @@ admin.site.site_title = "EntryPass admin"
 admin.site.index_title = "Overview"
 from django.urls import include, path
 from config.admin_dashboard import admin_dashboard
+from config.health import health_check
 
 urlpatterns = [
     path('control/', include('operations.urls')),
+    path("health/", health_check, name="health"),
 
     path("admin/", admin.site.admin_view(admin_dashboard), name="admin_dashboard"),
     path("admin/", admin.site.urls),
