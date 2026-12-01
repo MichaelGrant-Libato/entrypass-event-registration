@@ -40,6 +40,13 @@
         </div>
         {% endif %}
 
+        {% if rate_limited %}
+        <div class="checkin-result checkin-result-invalid_ticket" role="alert">
+            <strong>Too many check-in requests</strong>
+            <p>Check-in is temporarily paused for this staff account. Please wait a minute and retry.</p>
+        </div>
+        {% endif %}
+
         {% if result %}
         <div
             class="checkin-result checkin-result-{{ result.status }}"

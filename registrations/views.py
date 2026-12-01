@@ -12,6 +12,7 @@ from .forms import AttendeeRegistrationForm, TicketLookupForm
 from .qr import generate_ticket_qr
 from .models import Registration
 from .services import RegistrationError, register_attendee
+from .security_limits import consume_request, remote_ip
 from .waitlist import queue_position
 
 
@@ -159,6 +160,21 @@ def ticket_lookup(request):
         # Revoke access to any previously viewed ticket
         # before processing a new lookup.
         request.session.pop("new_registration_id", None)
+
+        limited, retry_after = consume_request(
+            scope="ticket-lookup",
+            principal=(f"account:{request.user.pk}" if request.user.is_authenticated
+                       else f"ip:{remote_ip(request)}"),
+            limit=20, window_seconds=300,
+        )
+        if limited:
+            form.add_error(None, "Too many ticket lookups. Please try again in a few minutes.")
+            response = render(
+                request, "registrations/ticket_lookup.html",
+                {"form": form}, status=429,
+            )
+            response["Retry-After"] = str(retry_after)
+            return response
 
         if form.is_valid():
             ticket_code = form.cleaned_data["ticket_code"]

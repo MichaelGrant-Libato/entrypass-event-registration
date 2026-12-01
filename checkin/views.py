@@ -9,6 +9,7 @@ from django.views.decorators.http import require_http_methods
 
 from .forms import TicketCheckInForm
 from .services import check_in_ticket
+from registrations.security_limits import consume_request
 
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
@@ -72,28 +73,40 @@ def event_checkin(request, event_id):
     )
 
     result = None
+    limited = False
+    retry_after = 0
 
     if request.method == "POST" and form.is_valid():
+        limited, retry_after = consume_request(
+            scope="staff-checkin", principal=f"staff:{request.user.pk}",
+            limit=120, window_seconds=60,
+        )
+    if request.method == "POST" and form.is_valid() and not limited:
         result = check_in_ticket(
             event=event,
             ticket_code=form.cleaned_data["ticket_code"],
             staff_user=request.user,
         )
 
-    return render(
+    response = render(
         request,
         "checkin/event_checkin.html",
         {
             "event": event,
             "form": form,
             "result": result,
+            "rate_limited": limited,
             "can_check_in": can_check_in,
             "attendance_registered": Registration.objects.filter(
                 event=event, status__in=(Registration.Status.CONFIRMED, Registration.Status.CHECKED_IN)).count(),
             "attendance_checked_in": Registration.objects.filter(
                 event=event, status=Registration.Status.CHECKED_IN).count(),
         },
+        status=429 if limited else 200,
     )
+    if limited:
+        response["Retry-After"] = str(retry_after)
+    return response
 
 
 @never_cache
