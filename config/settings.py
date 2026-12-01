@@ -203,6 +203,7 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SECURE_HSTS_SECONDS = 3600
+    SECURE_SSL_REDIRECT = True
 
     if os.getenv("RENDER") == "true":
         SECURE_PROXY_SSL_HEADER = (
