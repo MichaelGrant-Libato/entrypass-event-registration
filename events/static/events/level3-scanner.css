@@ -1,0 +1,127 @@
+/* EntryPass / staff QR scanning. Restrained, operational UI. */
+.l3-scanner {
+    margin: 0 0 28px;
+    padding: 22px;
+    border: 1px solid #cddbd2;
+    border-radius: 6px;
+    background: #f4f8f3;
+}
+.l3-scanner-head h3 {
+    margin: 0 0 4px;
+    color: #193c31;
+    font-size: 18px;
+    line-height: 1.3;
+}
+.l3-scanner-head p {
+    margin: 0 0 16px;
+    color: #526960;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.l3-scanner-view {
+    display: none;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border: 1px solid #cbd9d1;
+    border-radius: 6px;
+    background: #172725;
+    min-height: 130px;
+}
+.l3-scanner[data-camera-active="true"] .l3-scanner-view {
+    display: block;
+}
+/* The library supplies its own video element; keep the viewport bounded. */
+#entrypass-camera {
+    width: 100%;
+    min-height: 130px;
+}
+#entrypass-camera video {
+    display: block;
+    width: 100% !important;
+    max-height: 340px;
+    object-fit: contain;
+}
+/* Presentation only: the decoder processes the untouched camera stream. */
+.l3-scanner[data-preview-flipped="true"] #entrypass-camera video {
+    transform: scaleX(-1);
+}
+.l3-scanner-flip {
+    min-height: 42px;
+    padding: 10px 15px;
+    background: #fffefa;
+    border: 1px solid #b3c3bb;
+    border-radius: 5px;
+    color: #245541;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.l3-scanner-flip:hover:not(:disabled) { background: #e7efea; }
+.l3-scanner-flip:focus-visible { outline: 3px solid #dd8a64; outline-offset: 2px; }
+.l3-scanner-flip:disabled { opacity: .55; cursor: not-allowed; }
+
+.l3-scanner-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.l3-scanner-start, .l3-scanner-stop {
+    min-height: 42px;
+    border-radius: 5px;
+    padding: 10px 16px;
+    font: 700 13px/1.2 inherit;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.l3-scanner-start {
+    border: 1px solid #245541;
+    background: #245541;
+    color: #fff;
+}
+.l3-scanner-start:hover:not(:disabled) { background: #193e30; }
+.l3-scanner-stop {
+    border: 1px solid #b3c3bb;
+    background: #fffefa;
+    color: #245541;
+}
+.l3-scanner-stop:hover:not(:disabled) { background: #e7efea; }
+.l3-scanner-start:disabled, .l3-scanner-stop:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+.l3-scanner-status {
+    margin: 12px 0 0;
+    color: #526960;
+    font-size: 13px;
+    line-height: 1.55;
+}
+.l3-scanner-status[data-kind="error"] { color: #a13f30; }
+.l3-scanner-status[data-kind="success"] { color: #21613e; }
+.l3-scanner-tip {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid #d8e2d9;
+    font-size: 12px;
+    color: #5e7066;
+}
+.l3-manual-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 17px;
+    color: #53675f;
+    font-size: 12px;
+    font-weight: 700;
+}
+.l3-manual-divider::after { content: ""; height: 1px; flex: 1; background: #d7ded8; }
+@media (max-width: 650px) {
+    .l3-scanner { padding: 16px; }
+    .l3-scanner-controls button { flex: 1 1 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .l3-scanner * { transition-duration: 0s !important; animation-duration: 0s !important; }
+}
